@@ -29,7 +29,7 @@ Seatly sells specific seats for events. It is a learning project about distribut
 ### Events
 
 - **F1.** An organizer signs in to an account.
-- **F2.** An organizer creates an event with a number of rows, seats per row and one price for all seats. An event has at most 100 seats.
+- **F2.** An organizer creates an event with a number of rows, seats per row and one price for all seats. An event has at most 10,000 seats.
 - **F3.** An event has a start time and an on-sale start time. Seats cannot be held before the on-sale start time.
 - **F4.** An event cannot be edited after it is published. The organizer checks the details before publishing.
 
@@ -87,7 +87,8 @@ A monthly average can hide a badly timed outage: 44 minutes of downtime during a
 | Events on sale | 10 | Confirmed |
 | Visitors on a normal day | 1,000 | Confirmed |
 | Requests per normal visitor | 10 | Estimate |
-| People waiting for the most popular on-sale | 10,000 | Confirmed |
+| Seats in the largest event | 10,000 | Confirmed |
+| People waiting for the most popular on-sale | 50,000 | Confirmed |
 | Length of the rush | 30 seconds | Estimate |
 | Seat map loads per person in the rush | 5 | Estimate |
 | Hold attempts per person in the rush | 2 | Estimate |
@@ -97,20 +98,23 @@ A monthly average can hide a badly timed outage: 44 minutes of downtime during a
 | Measure | Calculation | Result |
 |---|---|---|
 | Normal traffic | 1,000 x 10 / 86,400 | about 0.12 requests/s |
-| Peak seat map reads | 10,000 x 5 / 30 | about 1,667/s |
-| Peak hold attempts | 10,000 x 2 / 30 | about 667/s |
-| Hold attempts that can succeed | 100 / 20,000 | at most 0.5% |
+| Peak seat map reads | 50,000 x 5 / 30 | about 8,333/s |
+| Peak hold attempts | 50,000 x 2 / 30 | about 3,333/s |
+| Hold attempts that can succeed | 10,000 / 100,000 | at most 10% |
 
 The success rate assumes one seat per hold and no expired holds during the rush.
 
 ### What the estimates mean
 
-- The difficulty is contention, not volume: about 200 hold attempts per seat, and at least 99.5% must be rejected. Rejection has to be cheap.
-- The peak is very sensitive to the length of the rush. At 5 seconds it becomes 10,000 reads/s and 4,000 hold attempts/s.
+- **Reading the seat map is the largest load.** At about 20 bytes per seat (**ASSUMPTION**), a full 10,000-seat map is about 200 KB. Sending it 8,333 times a second is about 1.7 GB/s, so the full map cannot be sent in that form on every load.
+- **Rejections still dominate.** At least 90% of hold attempts fail, so rejection has to be cheap. Popular seats attract far more than the average of 10 attempts.
+- **Successful work matters too.** One sale can produce up to 10,000 holds, payments and confirmation emails. If all holds are made within the 30 seconds, that is about 333 successful holds/s.
+- **The peak is very sensitive to the length of the rush.** At 5 seconds it becomes 50,000 reads/s and 20,000 hold attempts/s.
 
 ## Open questions
 
-- **Azure budget:** not set. It limits how the 99.9% target can be met.
+- **Azure budget:** not set. It limits how the 99.9% target and the on-sale peak can be met.
+- **Seat map size:** how a buyer views and picks from 10,000 seats, and how the map is served at the peak. Decided in the on-sale spike ADR.
 - **Bots:** one person can hold many seats repeatedly without paying. Covered in the on-sale spike ADR and the design review.
 - **Payment after a hold expires:** how rule 4 is met is decided in the payment ADR.
 - **Database:** the owner prefers a single database. Decided in the primary database ADR.

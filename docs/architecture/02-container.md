@@ -35,7 +35,7 @@ flowchart TB
 
 ## User interface
 
-The app serves Blazor pages with static server rendering. Interactive server rendering is ruled out, because it keeps a live connection open for each of the 10,000 people waiting for a popular on-sale. The cost is that a seat map does not update until the buyer refreshes it.
+The app serves Blazor pages with static server rendering. Interactive server rendering is ruled out, because it keeps a live connection open for each of the 50,000 people waiting for a popular on-sale. The cost is that a seat map does not update until the buyer refreshes it.
 
 The seat map and hold actions are also plain HTTP endpoints, so load tests can call them directly.
 
@@ -43,6 +43,7 @@ The seat map and hold actions are also plain HTTP endpoints, so load tests can c
 
 | ASSUMPTION | Settled by |
 |---|---|
+| Static pages are enough to pick from 10,000 seats, for example by showing a range of rows at a time | ADR on on-sale spikes |
 | One app instead of several services | ADR on architecture style |
 | One database for all state | ADR on the primary database |
 | Seatly calls the gateway directly, and results arrive by webhook | ADR on payment flow |

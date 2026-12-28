@@ -5,3 +5,7 @@ One decision per file. An accepted ADR is never rewritten; a new ADR supersedes 
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](0001-prevent-double-booking.md) | Prevent double booking with conditional updates | Accepted |
+
+## Notes
+
+- ADR 1 quotes estimates for a 100-seat event with 10,000 people waiting. The decision still holds for the current estimates in the [requirements](../requirements.md): the database still settles every conflict, and there is less competition per seat.
