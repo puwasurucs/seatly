@@ -1,0 +1,54 @@
+# Level 3: Components of the Seatly app
+
+**Status:** Draft until the Phase 3 ADRs are accepted
+
+The Seatly app is the only container shown at this level, because it handles booking.
+
+```mermaid
+flowchart TB
+    organizer["<b>Organizer</b><br/>[Person]"]
+    buyer["<b>Buyer</b><br/>[Person]"]
+
+    subgraph app["Seatly app"]
+        events["<b>Events</b><br/>[Component]<br/>Organizer sign-in, publishing<br/>and event listing"]
+        seating["<b>Seating</b><br/>[Component]<br/>Seat map, holds and<br/>seat ownership"]
+        bookings["<b>Bookings</b><br/>[Component]<br/>Checkout, confirmation<br/>and cancellation"]
+        payments["<b>Payments</b><br/>[Component]<br/>Charges, refunds<br/>and their results"]
+        worker["<b>Background worker</b><br/>[Component]<br/>Emails, retries and<br/>payment checks"]
+    end
+
+    db[("<b>Database</b><br/>[Container]")]
+    gateway["<b>Mock payment gateway</b><br/>[External system]"]
+    email["<b>Email provider</b><br/>[External system]"]
+
+    organizer -->|"Signs in and publishes events<br/>[HTTPS]"| events
+    buyer -->|"Browses events<br/>[HTTPS]"| events
+    buyer -->|"Views the seat map and holds seats<br/>[HTTPS]"| seating
+    buyer -->|"Checks out and cancels<br/>[HTTPS]"| bookings
+
+    events -->|"Creates an event's seats<br/>[In-process call]"| seating
+    bookings -->|"Checks holds, assigns<br/>and frees seats<br/>[In-process call]"| seating
+    bookings -->|"Starts charges and refunds<br/>[In-process call]"| payments
+    payments -->|"Reports payment results<br/>[In-process call]"| bookings
+    worker -->|"Retries refunds and<br/>checks unresolved payments<br/>[In-process call]"| payments
+
+    gateway -->|"Reports results<br/>[Webhook, JSON over HTTPS]"| payments
+    payments -->|"Requests charges and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
+    worker -->|"Sends due emails<br/>[JSON over HTTPS]"| email
+
+    events -->|"Events and organizers<br/>[Database protocol over TLS]"| db
+    seating -->|"Seats and holds<br/>[Database protocol over TLS]"| db
+    bookings -->|"Bookings and due emails<br/>[Database protocol over TLS]"| db
+    payments -->|"Payments and refunds<br/>[Database protocol over TLS]"| db
+    worker -->|"Finds pending work<br/>[Database protocol over TLS]"| db
+```
+
+| Component | Description |
+|---|---|
+| Events | Creates events and their seats, and enforces that a published event cannot change. |
+| Seating | The only component that changes who owns a seat, so the "never sold twice" rule lives in one place. |
+| Bookings | Moves a booking through payment, confirmation and cancellation. |
+| Payments | The only component that talks to the gateway. Ignores duplicate results and gives every charge and refund a unique key. |
+| Background worker | Does work that must survive a restart: sending emails, retrying refunds, and asking the gateway about payments whose result never arrived. |
+
+How a hold expires, and whether the worker plays a part in it, is left to the ADR on seat holds.
