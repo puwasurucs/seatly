@@ -77,7 +77,7 @@ sequenceDiagram
     Note over B2,DB: A3 stays available, because a hold is all or none
 ```
 
-The two requests may reach different copies of the app, so the app cannot decide the winner by itself. How the database decides is left to the ADR on preventing double booking.
+The two requests may reach different copies of the app, so the app cannot decide the winner by itself. The database decides through conditional updates, see [ADR 1](../adr/0001-prevent-double-booking.md).
 
 ## 3. Payment succeeds after the hold has expired
 
