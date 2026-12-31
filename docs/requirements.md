@@ -48,7 +48,7 @@ Seatly sells specific seats for events. It is a learning project about distribut
 - **F12.** The confirmation email contains a secret link to the booking. The link opens a page with a cancel button; opening it does not cancel anything.
 - **F13.** Cancellation closes 24 hours before the event starts. A booking made later than that cannot be cancelled.
 - **F14.** The refund is always the full amount.
-- **F15.** The seats go back on sale immediately, without waiting for the refund. The refund is retried until it succeeds, and the buyer sees that it is pending.
+- **F15.** The seats go back on sale immediately, without waiting for the refund. The refund is retried automatically for 24 hours, then handled by a person, and stays recorded as owed until it is paid. The buyer sees that it is pending.
 
 ### Mock payment gateway
 
@@ -116,4 +116,3 @@ The success rate assumes one seat per hold and no expired holds during the rush.
 - **Azure budget:** Azure is created only for short test runs and then deleted. No maximum amount is set, so each run needs a cost estimate and approval first.
 - **Seat map size:** how a buyer views and picks from 10,000 seats, and how the map is served at the peak. Decided in the on-sale spike ADR.
 - **Bots:** one person can hold many seats repeatedly without paying. Covered in the on-sale spike ADR and the design review.
-- **Payment after a hold expires:** how rule 4 is met is decided in the payment ADR.

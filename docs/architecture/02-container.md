@@ -29,7 +29,7 @@ flowchart TB
 | Element | Why it exists |
 |---|---|
 | Seatly app | One deployable for pages, booking rules and background work. It runs as at least two identical copies, because a single copy would make every restart an outage. |
-| Database | PostgreSQL, see [ADR 3](../adr/0003-use-postgresql.md). The only place state is kept, so it alone decides who gets a seat. If it is down, Seatly stops selling. |
+| Database | PostgreSQL, see [ADR 3](../adr/0003-use-postgresql.md). The only place state is kept, so it alone decides who gets a seat. It also stores unfinished work, so no message broker is needed, see [ADR 4](../adr/0004-payment-flow-and-recovery.md). If it is down, Seatly stops selling. |
 | Mock payment gateway | Deployed separately, so that network failures between it and Seatly are real. |
 | Email provider | Delivers mail that Seatly has already recorded as due. |
 
@@ -45,6 +45,4 @@ The seat map and hold actions are also plain HTTP endpoints, so load tests can c
 |---|---|
 | Static pages are enough to pick from 10,000 seats, for example by showing a range of rows at a time | ADR on on-sale spikes |
 | One app instead of several services | ADR on architecture style |
-| Seatly calls the gateway directly, and results arrive by webhook | ADR on payment flow |
-| Pending work is stored in the database, with no message broker | ADR on payment flow |
 | No cache and no waiting room | ADR on on-sale spikes |

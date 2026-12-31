@@ -27,7 +27,7 @@ sequenceDiagram
     Gateway-->>App: Accepted, result to follow
     App-->>Buyer: Payment in progress
 
-    Gateway->>App: Webhook: payment succeeded
+    Gateway->>App: Signed webhook: payment succeeded
     App->>DB: If the hold is still active: confirm booking, assign seats, record email as due (one transaction)
     DB-->>App: Saved
     App-->>Gateway: Received
@@ -35,7 +35,7 @@ sequenceDiagram
     Buyer->>App: Check booking status
     App-->>Buyer: Confirmed
 
-    Note over App,Email: Background work, retried until it succeeds
+    Note over App,Email: Background work, retried with growing delays
     App->>DB: Find due emails
     DB-->>App: Confirmation email
     App->>Email: Send confirmation with secret link
@@ -102,18 +102,18 @@ sequenceDiagram
     DB-->>App: Claimed
     App-->>B2: Held for 5 minutes
 
-    Gateway->>App: Webhook: buyer 1's payment succeeded
+    Gateway->>App: Signed webhook: buyer 1's payment succeeded
     App->>DB: Hold has expired: record payment, refund owed and email due (one transaction)
     DB-->>App: Saved
     App-->>Gateway: Received
     B1->>App: Check booking status
     App-->>B1: Not booked, refund pending
 
-    Note over App,Email: Background work, retried until it succeeds
+    Note over App,Email: Background work, retried with growing delays
     App->>Gateway: Refund, with a unique refund key
     Gateway-->>App: Refunded
     App->>DB: Mark refund as complete
     App->>Email: Tell buyer 1 about the refund
 ```
 
-**ASSUMPTION:** a late payment is always refunded, even if the seat is still free. The payment ADR will compare this with confirming the booking when the seat is free, and with extending the hold while a payment is in progress.
+A late payment is always refunded, even if the seat is still free. Retry limits and recovery are in [ADR 4](../adr/0004-payment-flow-and-recovery.md).
