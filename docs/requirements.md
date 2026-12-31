@@ -114,5 +114,4 @@ The success rate assumes one seat per hold and no expired holds during the rush.
 ## Open questions
 
 - **Azure budget:** Azure is created only for short test runs and then deleted. No maximum amount is set, so each run needs a cost estimate and approval first.
-- **Seat map size:** how a buyer views and picks from 10,000 seats, and how the map is served at the peak. Decided in the on-sale spike ADR.
-- **Bots:** one person can hold many seats repeatedly without paying. Covered in the on-sale spike ADR and the design review.
+- **Bots:** one person can hold many seats repeatedly without paying. ADR 5 accepts this for now. Covered in the design review.

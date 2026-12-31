@@ -37,12 +37,14 @@ flowchart TB
 
 The app serves Blazor pages with static server rendering. Interactive server rendering is ruled out, because it keeps a live connection open for each of the 50,000 people waiting for a popular on-sale. The cost is that a seat map does not update until the buyer refreshes it.
 
-The seat map and hold actions are also plain HTTP endpoints, so load tests can call them directly.
+The seat map shows one block of rows at a time. A small script fills in which seats are free. The seat map and hold actions are plain HTTP endpoints, so load tests can call them directly.
+
+## Load limits
+
+Each copy of the app limits how many seat map, hold and checkout requests it handles at once, and answers "busy" to the rest. Checkout has its own share, so buyers who hold seats can still pay. There is no cache or waiting room until a load test shows the need, see [ADR 5](../adr/0005-handle-on-sale-spikes.md).
 
 ## Choices this draft assumes
 
 | ASSUMPTION | Settled by |
 |---|---|
-| Static pages are enough to pick from 10,000 seats, for example by showing a range of rows at a time | ADR on on-sale spikes |
 | One app instead of several services | ADR on architecture style |
-| No cache and no waiting room | ADR on on-sale spikes |
