@@ -26,6 +26,8 @@ ASP.NET Core with Blazor, PostgreSQL and Azure, built as a modular monolith.
 - [Architecture diagrams](docs/architecture/)
 - [Architecture decisions](docs/adr/README.md)
 - [Design review](docs/design-review.md)
+- [User interface](docs/ui/README.md)
+- [Build plan](docs/build-plan.md)
 
 ## License
 
