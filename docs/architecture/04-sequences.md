@@ -1,6 +1,6 @@
 # Sequence diagrams
 
-**Status:** Draft until the Phase 3 ADRs are accepted
+**Status:** Matches ADRs 1 to 6
 
 "One transaction" means that all of the changes are saved together or none are.
 

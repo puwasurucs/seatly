@@ -1,6 +1,6 @@
 # Level 1: System context
 
-**Status:** Draft until the Phase 3 ADRs are accepted
+**Status:** Matches ADRs 1 to 6
 
 Who uses Seatly, and which external systems it depends on.
 

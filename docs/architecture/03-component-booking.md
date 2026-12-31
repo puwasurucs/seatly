@@ -1,8 +1,8 @@
 # Level 3: Components of the Seatly app
 
-**Status:** Draft until the Phase 3 ADRs are accepted
+**Status:** Matches ADRs 1 to 6
 
-The Seatly app is the only container shown at this level, because it handles booking.
+The Seatly app is the only container shown at this level, because it handles booking. Events, Seating, Bookings and Payments are the modules from [ADR 6](../adr/0006-modular-monolith.md). Each one changes only its own tables, and modules use each other only through public interfaces.
 
 ```mermaid
 flowchart TB
@@ -48,7 +48,7 @@ flowchart TB
 | Events | Creates events and their seats, and enforces that a published event cannot change. |
 | Seating | The only component that changes who owns a seat, so the "never sold twice" rule lives in one place. |
 | Bookings | Moves a booking through payment, confirmation and cancellation. |
-| Payments | The only component that talks to the gateway. Ignores duplicate results and gives every charge and refund a unique key. |
-| Background worker | Does work that must survive a restart: sending emails, retrying refunds, and asking the gateway about payments whose result never arrived. |
+| Payments | The only component that talks to the gateway. Reports results through an interface that Bookings implements, so it does not depend on Bookings. Ignores duplicate results and gives every charge and refund a unique key. |
+| Background worker | Runs in every copy of the app. Processes the shared outbox and does work that must survive a restart: sending emails, retrying refunds, and asking the gateway about payments whose result never arrived. |
 
 Holds expire by checking the time, so the worker plays no part in it, see [ADR 2](../adr/0002-expire-holds-by-time.md).
