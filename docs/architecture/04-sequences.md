@@ -44,6 +44,7 @@ sequenceDiagram
 ```
 
 - A repeated webhook finds the payment already processed and changes nothing.
+- The gateway's direct answer to a charge request is never saved as the result. Results come only from webhooks and worker checks, as in [ADR 4](../adr/0004-payment-flow-and-recovery.md), so a request that waited for the gateway needs no database connection afterwards.
 - If the webhook never arrives, the background worker asks the gateway for the result.
 - If the gateway does not answer the charge request within a few seconds, the buyer still sees "payment in progress" and the worker finds the result, see [ADR 7](../adr/0007-protect-checkout-and-holds.md).
 - An email can be sent twice if the app stops between sending it and marking it as sent. That is harmless, unlike a duplicate charge.
