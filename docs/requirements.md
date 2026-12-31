@@ -30,7 +30,7 @@ Seatly sells specific seats for events. It is a learning project about distribut
 
 - **F1.** An organizer signs in to an account.
 - **F2.** An organizer creates an event with a number of rows, seats per row and one price for all seats. An event has at most 10,000 seats.
-- **F3.** An event has a start time and an on-sale start time. Seats cannot be held before the on-sale start time.
+- **F3.** An event has a start time and an on-sale start time. Seats cannot be held before the on-sale start time, or once the event has started. A hold made just before the start can still be paid for.
 - **F4.** An event cannot be edited after it is published. The organizer checks the details before publishing.
 
 ### Booking
@@ -39,13 +39,15 @@ Seatly sells specific seats for events. It is a learning project about distribut
 - **F6.** A buyer holds 1 to 4 exact seats of one event. The buyer gets all of the selected seats or none of them.
 - **F7.** A hold lasts 5 minutes, then its seats are released automatically. The duration is one global setting.
 - **F8.** Changing the hold duration affects only new holds.
-- **F9.** The buyer enters a name and email address, then pays.
+- **F9.** The buyer enters a name and email address, checks them on a summary, then pays.
 - **F10.** When payment succeeds, the booking is confirmed and the buyer is emailed a confirmation.
+- **F18.** Only the browser that made a hold can view it or pay for it.
+- **F19.** The number of active holds per network address is limited. The limit is a setting.
 
 ### Cancellation
 
 - **F11.** A buyer can cancel a booking. The whole booking is cancelled, not individual seats.
-- **F12.** The confirmation email contains a secret link to the booking. The link opens a page with a cancel button; opening it does not cancel anything.
+- **F12.** The confirmation page and the confirmation email both contain a secret link to the booking. The link opens a page with a cancel button; opening it does not cancel anything.
 - **F13.** Cancellation closes 24 hours before the event starts. A booking made later than that cannot be cancelled.
 - **F14.** The refund is always the full amount.
 - **F15.** The seats go back on sale immediately, without waiting for the refund. The refund is retried automatically for 24 hours, then handled by a person, and stays recorded as owed until it is paid. The buyer sees that it is pending.
@@ -53,7 +55,7 @@ Seatly sells specific seats for events. It is a learning project about distribut
 ### Mock payment gateway
 
 - **F16.** Seatly treats the mock as an external system it does not control, so that a real gateway could replace it.
-- **F17.** The mock can simulate a declined payment, a slow response, a timeout after the charge succeeded, and duplicate or late notifications.
+- **F17.** The mock can simulate a declined payment, a slow response, a timeout after the charge succeeded, and duplicate or late notifications. It resends a notification that Seatly has not acknowledged.
 
 ## Out of scope for v1
 
@@ -63,18 +65,20 @@ Seatly sells specific seats for events. It is a learning project about distribut
 - Standing tickets, several prices per event, and reusable venue layouts
 - Partial refunds and cancelling part of a booking
 - A purchase limit per person. The limit of 4 applies per hold and cannot be enforced per person without accounts.
+- Releasing a hold before it expires
+- Surviving the loss of a whole Azure region
 
 ## Non-functional requirements
 
 | Area | Target |
 |---|---|
-| Latency | 95% of seat map loads and hold attempts complete within 1 second, including during the on-sale peak |
-| Availability | 99.9% per month, about 44 minutes of downtime |
+| Latency | 95% of seat map loads and hold attempts complete within 1 second, including during the on-sale peak. The same applies to checkout requests, not counting time spent waiting for the gateway. |
+| Availability | 99.9% per month, about 44 minutes of downtime. This is a design target: Azure runs only for short tests, so it is checked by causing failures, not by measuring a month. |
 | Consistency | Hold, booking and cancellation decisions always use current data |
 | Seat map freshness | The map may be slightly out of date, because the hold attempt makes the real decision. |
 | Database failure | Seatly stops selling completely. Correctness comes before availability. |
 | Durability | No confirmed booking is lost when a component fails. |
-| Email | An email provider outage does not block or undo a booking. Emails are sent later. |
+| Email | An email provider outage does not block or undo a booking. Emails are retried for 24 hours, then marked as failed. |
 
 A monthly average can hide a badly timed outage: 44 minutes of downtime during an on-sale meets the target but ruins the sale.
 
@@ -114,4 +118,4 @@ The success rate assumes one seat per hold and no expired holds during the rush.
 ## Open questions
 
 - **Azure budget:** Azure is created only for short test runs and then deleted. No maximum amount is set, so each run needs a cost estimate and approval first.
-- **Bots:** one person can hold many seats repeatedly without paying. ADR 5 accepts this for now. Covered in the design review.
+- **Bots:** the limit per network address stops a simple script, but not an attacker with many addresses. A bot check is the next step if this becomes a problem, see [ADR 7](adr/0007-protect-checkout-and-holds.md).

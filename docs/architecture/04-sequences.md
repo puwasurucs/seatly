@@ -1,6 +1,6 @@
 # Sequence diagrams
 
-**Status:** Matches ADRs 1 to 6
+**Status:** Matches ADRs 1 to 7
 
 "One transaction" means that all of the changes are saved together or none are.
 
@@ -18,10 +18,10 @@ sequenceDiagram
     Buyer->>App: Hold seats A1 and A2
     App->>DB: Claim both seats with an expiry time (one transaction)
     DB-->>App: Both claimed
-    App-->>Buyer: Held for 5 minutes
+    App-->>Buyer: Held for 5 minutes, with a secret cookie
 
-    Buyer->>App: Submit name and email, then pay
-    App->>DB: Check the hold is active, record a pending payment
+    Buyer->>App: Submit name and email, check them, then pay
+    App->>DB: Check the cookie and that the hold is active, record a pending payment
     DB-->>App: Saved
     App->>Gateway: Charge, with a unique payment key
     Gateway-->>App: Accepted, result to follow
@@ -33,7 +33,7 @@ sequenceDiagram
     App-->>Gateway: Received
 
     Buyer->>App: Check booking status
-    App-->>Buyer: Confirmed
+    App-->>Buyer: Confirmed, with secret booking link
 
     Note over App,Email: Background work, retried with growing delays
     App->>DB: Find due emails
@@ -45,6 +45,7 @@ sequenceDiagram
 
 - A repeated webhook finds the payment already processed and changes nothing.
 - If the webhook never arrives, the background worker asks the gateway for the result.
+- If the gateway does not answer the charge request within a few seconds, the buyer still sees "payment in progress" and the worker finds the result, see [ADR 7](../adr/0007-protect-checkout-and-holds.md).
 - An email can be sent twice if the app stops between sending it and marking it as sent. That is harmless, unlike a duplicate charge.
 
 ## 2. Two users choose the same seat

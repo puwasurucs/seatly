@@ -1,6 +1,6 @@
 # Level 2: Containers
 
-**Status:** Matches ADRs 1 to 6
+**Status:** Matches ADRs 1 to 7
 
 The separately running parts of Seatly. The reasons for this structure are in the [ADRs](../adr/README.md).
 
@@ -21,7 +21,7 @@ flowchart TB
     buyer -->|"Browses, holds, pays and cancels<br/>[HTTPS]"| app
     app -->|"Reads and writes all state<br/>[PostgreSQL protocol over TLS]"| db
     app -->|"Requests payments and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
-    gateway -->|"Reports payment and refund results<br/>[Webhook, JSON over HTTPS]"| app
+    gateway -->|"Reports payment and refund results<br/>[Signed webhook, JSON over HTTPS]"| app
     app -->|"Sends emails<br/>[JSON over HTTPS]"| email
     email -->|"Delivers emails<br/>[SMTP]"| buyer
 ```
@@ -41,4 +41,6 @@ The seat map shows one block of rows at a time. A small script fills in which se
 
 ## Load limits
 
-Each copy of the app limits how many seat map, hold and checkout requests it handles at once, and answers "busy" to the rest. Checkout has its own share, so buyers who hold seats can still pay. There is no cache or waiting room until a load test shows the need, see [ADR 5](../adr/0005-handle-on-sale-spikes.md).
+Each copy of the app limits how many requests it handles at once, and answers "busy" to the rest. Seat maps, hold attempts, checkout and gateway webhooks each have their own share, so buyers who hold seats can still pay and payment results still arrive. There is no cache or waiting room until a load test shows the need, see [ADR 5](../adr/0005-handle-on-sale-spikes.md).
+
+Holds are also limited per network address, and Seatly waits only a few seconds for the gateway, see [ADR 7](../adr/0007-protect-checkout-and-holds.md).

@@ -1,6 +1,6 @@
 # Level 1: System context
 
-**Status:** Matches ADRs 1 to 6
+**Status:** Matches ADRs 1 to 7
 
 Who uses Seatly, and which external systems it depends on.
 
@@ -19,7 +19,7 @@ flowchart TB
     organizer -->|"Signs in and publishes events<br/>[HTTPS]"| seatly
     buyer -->|"Browses, holds, pays and cancels<br/>[HTTPS]"| seatly
     seatly -->|"Requests payments and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
-    gateway -->|"Reports payment and refund results<br/>[Webhook, JSON over HTTPS]"| seatly
+    gateway -->|"Reports payment and refund results<br/>[Signed webhook, JSON over HTTPS]"| seatly
     seatly -->|"Sends confirmation and refund emails<br/>[JSON over HTTPS]"| email
     email -->|"Delivers emails<br/>[SMTP]"| buyer
 ```
@@ -27,7 +27,7 @@ flowchart TB
 | Element | Description |
 |---|---|
 | Organizer | Has an account. Creates and publishes events, but cannot edit or cancel them in v1. |
-| Buyer | Has no account. Identified by an email address and, for an existing booking, a secret link. |
+| Buyer | Has no account. Identified by a secret cookie during a hold, and by a secret link for a booking. |
 | Seatly | Owns events, seats, holds, bookings and the record of every payment and refund. |
 | Mock payment gateway | We build it, but Seatly treats it as a system it does not control. It can decline, respond slowly, time out after charging, and send duplicate or late results. |
 | Email provider | An outage delays emails but never blocks a booking. The product is not chosen. |

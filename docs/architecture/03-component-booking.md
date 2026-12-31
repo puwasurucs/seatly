@@ -1,6 +1,6 @@
 # Level 3: Components of the Seatly app
 
-**Status:** Matches ADRs 1 to 6
+**Status:** Matches ADRs 1 to 7
 
 The Seatly app is the only container shown at this level, because it handles booking. Events, Seating, Bookings and Payments are the modules from [ADR 6](../adr/0006-modular-monolith.md). Each one changes only its own tables, and modules use each other only through public interfaces.
 
@@ -32,7 +32,7 @@ flowchart TB
     payments -->|"Reports payment results<br/>[In-process call]"| bookings
     worker -->|"Retries refunds and<br/>checks unresolved payments<br/>[In-process call]"| payments
 
-    gateway -->|"Reports results<br/>[Webhook, JSON over HTTPS]"| payments
+    gateway -->|"Reports results<br/>[Signed webhook, JSON over HTTPS]"| payments
     payments -->|"Requests charges and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
     worker -->|"Sends due emails<br/>[JSON over HTTPS]"| email
 
@@ -46,9 +46,9 @@ flowchart TB
 | Component | Description |
 |---|---|
 | Events | Creates events and their seats, and enforces that a published event cannot change. |
-| Seating | The only component that changes who owns a seat, so the "never sold twice" rule lives in one place. |
-| Bookings | Moves a booking through payment, confirmation and cancellation. |
-| Payments | The only component that talks to the gateway. Reports results through an interface that Bookings implements, so it does not depend on Bookings. Ignores duplicate results and gives every charge and refund a unique key. |
+| Seating | The only component that changes who owns a seat, so the "never sold twice" rule lives in one place. Also checks who owns a hold and limits holds per network address, see [ADR 7](../adr/0007-protect-checkout-and-holds.md). |
+| Bookings | Moves a booking through payment, confirmation and cancellation. Creates the secret booking link. |
+| Payments | The only component that talks to the gateway. Reports results through an interface that Bookings implements, so it does not depend on Bookings. Ignores duplicate results, refunds every success that does not confirm a booking, and gives every charge and refund a unique key. |
 | Background worker | Runs in every copy of the app. Processes the shared outbox and does work that must survive a restart: sending emails, retrying refunds, and asking the gateway about payments whose result never arrived. |
 
 Holds expire by checking the time, so the worker plays no part in it, see [ADR 2](../adr/0002-expire-holds-by-time.md).
