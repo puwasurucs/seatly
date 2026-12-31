@@ -52,9 +52,8 @@ Blue is information, yellow means that the buyer can choose or try again, and re
 
 ## Choices made here
 
-- Prices are in Swedish kronor. There is one currency.
-- v1 has no list of an organizer's own events, because no requirement asks for one.
-
-## Not decided
-
-- How an organizer gets an account. See phase 3 of the [build plan](../build-plan.md).
+- A visitor chooses Sri Lanka or Sweden at the top of the page, and sees times and prices for that country ([ADR 12](../adr/0012-show-times-and-prices-by-country.md)). The images were made before this and show only kronor.
+- Organizer pages have no such choice, because leaving the form would lose what was typed. The form has a "Country" field, and the check page shows both countries.
+- An organizer's own events get a list in phase 3b of the [build plan](../build-plan.md).
+- Times always name their time zone, and dates always show the year.
+- Organizer pages also have a "Sign out" button, a message next to each wrong field, and an "Access denied" page. The images do not show them.

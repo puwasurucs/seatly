@@ -17,7 +17,7 @@ public class AppTests(SeatlyApp app)
     {
         string html = await app.CreateClient().GetStringAsync("/", Cancellation);
 
-        Assert.Contains("<h1>Seatly</h1>", html);
+        Assert.Contains("<h1>Events</h1>", html);
     }
 
     [Fact]

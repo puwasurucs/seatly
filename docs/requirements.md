@@ -8,6 +8,8 @@ The project owner confirmed everything here. Traffic inputs marked "Estimate" ar
 
 Seatly sells specific seats for events. It is a learning project about distributed systems and design trade-offs, so correctness under contention matters more than the number of features.
 
+It is mainly used in Sri Lanka, and is also offered in Sweden. The pages are in English.
+
 ## Rules that must always hold
 
 1. A seat never belongs to more than one active hold or confirmed booking at a time.
@@ -20,6 +22,7 @@ Seatly sells specific seats for events. It is a learning project about distribut
 | Actor | Role | Account |
 |---|---|---|
 | Organizer | Creates events | Yes |
+| Admin | Creates events, and manages the events of every organizer | Yes |
 | Buyer | Books and cancels seats | No, email only |
 | Payment gateway (mock) | Takes payments, issues refunds, reports results | External system |
 | Email provider | Delivers emails to buyers | External system |
@@ -28,14 +31,15 @@ Seatly sells specific seats for events. It is a learning project about distribut
 
 ### Events
 
-- **F1.** An organizer signs in to an account.
-- **F2.** An organizer creates an event with a number of rows, seats per row and one price for all seats. An event has at most 10,000 seats.
+- **F1.** An organizer or admin signs in to an account. The project owner creates the accounts. An organizer manages only their own events, and an admin manages all of them.
+- **F2.** An organizer creates an event with a number of rows, seats per row and one price for all seats. The organizer also picks the country, Sri Lanka or Sweden, which decides the time zone and currency of what they enter. An event has at most 10,000 seats.
 - **F3.** An event has a start time and an on-sale start time. Seats cannot be held before the on-sale start time, or once the event has started. A hold made just before the start can still be paid for.
 - **F4.** An event cannot be edited after it is published. The organizer checks the details before publishing.
 
 ### Booking
 
 - **F5.** Anyone can browse events and see which seats are available.
+- **F20.** A visitor chooses Sri Lanka or Sweden, and sees all times and prices for that country. One krona is always 30 rupees.
 - **F6.** A buyer holds 1 to 4 exact seats of one event. The buyer gets all of the selected seats or none of them.
 - **F7.** A hold lasts 5 minutes, then its seats are released automatically. The duration is one global setting.
 - **F8.** Changing the hold duration affects only new holds.
@@ -61,7 +65,7 @@ Seatly sells specific seats for events. It is a learning project about distribut
 
 - Real payments
 - Buyer accounts
-- Editing or cancelling an event. An organizer cannot correct a mistake or call off an event.
+- Cancelling an event. Editing is also impossible for now, and phase 3b of the [build plan](build-plan.md) adds a limited form of it.
 - Standing tickets, several prices per event, and reusable venue layouts
 - Partial refunds and cancelling part of a booking
 - A purchase limit per person. The limit of 4 applies per hold and cannot be enforced per person without accounts.

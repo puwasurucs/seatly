@@ -1,29 +1,16 @@
 @page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Error</PageTitle>
+<PageTitle>Something went wrong - Seatly</PageTitle>
 
-<h1>Error.</h1>
-<h2>An error occurred while processing your request.</h2>
+<h1>Something went wrong</h1>
 
-@if (ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@RequestId</code>
-    </p>
-}
+<div class="card">
+    <p>This is a problem in Seatly, not something you did. Try again in a moment.</p>
+    <p class="muted">Reference: @(Activity.Current?.Id ?? HttpContext.TraceIdentifier)</p>
+</div>
 
-@code{
+@code {
     [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
-
-    [PersistentState]
-    public string? RequestId { get; set; }
-
-    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
-
-    protected override void OnInitialized()
-    {
-        RequestId ??= Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
-    }
+    private HttpContext HttpContext { get; set; } = default!;
 }

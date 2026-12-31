@@ -1,0 +1,246 @@
+@page "/organizer/events/new"
+@attribute [Authorize(Policy = EventsModule.CanManageEvents)]
+@layout OrganizerLayout
+@inject EventPublisher Publisher
+@inject EventSeal Seal
+@inject NavigationManager Navigation
+
+@if (_checked is not null)
+{
+    <PageTitle>Check and publish - Seatly</PageTitle>
+
+    <h1>Check and publish</h1>
+
+    <div class="card">
+        <dl class="details">
+            <div><dt>Event</dt><dd>@_checked.Name</dd></div>
+            <div><dt>Country</dt><dd>@CountryView.For(_checked.Country).Name</dd></div>
+            <div>
+                <dt>Starts</dt>
+                <dd>
+                    @foreach (CountryView view in ViewsOfChecked)
+                    {
+                        <div>@view.FormatTime(_checked.StartsAt)</div>
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>Sale opens</dt>
+                <dd>
+                    @foreach (CountryView view in ViewsOfChecked)
+                    {
+                        <div>@view.FormatTime(_checked.OnSaleAt)</div>
+                    }
+                    @(_opensImmediately ? "It opens immediately." : null)
+                </dd>
+            </div>
+            <div>
+                <dt>Seats</dt>
+                <dd>@_checked.Rows.ToString("N0") rows of @_checked.SeatsPerRow.ToString("N0"), @((_checked.Rows * _checked.SeatsPerRow).ToString("N0")) in total</dd>
+            </div>
+            <div>
+                <dt>Price per seat</dt>
+                <dd>@string.Join(" or ", ViewsOfChecked.Select(view => view.FormatPrice(_checked.Price, _checked.Country)))</dd>
+            </div>
+        </dl>
+
+        <p class="message warning">
+            <strong>You cannot change or cancel an event after publishing it.</strong> Check every detail first.
+        </p>
+
+        <div class="buttons">
+            <form method="post" @formname="publish" @onsubmit="PublishAsync">
+                <input type="hidden" name="Sealed" value="@Sealed" />
+                <button type="submit">Publish event</button>
+            </form>
+            <form method="post" @formname="change" @onsubmit="ChangeDetails">
+                <input type="hidden" name="Sealed" value="@Sealed" />
+                <button type="submit" class="secondary">Change details</button>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <PageTitle>@(_editContext.GetValidationMessages().Any() ? "Error: " : null)Create event - Seatly</PageTitle>
+
+    <h1>Create event</h1>
+
+    <div class="card">
+        @* Without OnInvalidSubmit, only the form is redrawn after a mistake, and not the title. *@
+        <EditForm EditContext="_editContext" FormName="check" OnValidSubmit="CheckAsync" OnInvalidSubmit="StateHasChanged">
+            <DataAnnotationsValidator />
+
+            <div class="field">
+                <label for="name">Event name</label>
+                <InputText id="name" maxlength="@NewEvent.MaxNameLength" required autocomplete="off"
+                           aria-describedby="name-error" @bind-Value="Input!.Name" />
+                <ValidationMessage id="name-error" For="() => Input!.Name" />
+            </div>
+
+            <div class="field">
+                <label for="country">Country</label>
+                <InputSelect id="country" required aria-describedby="country-hint country-error" @bind-Value="Input!.Country">
+                    @foreach (CountryView view in CountryView.All)
+                    {
+                        <option value="@view.Country">@view.Name (@view.TimeName, @view.Currency)</option>
+                    }
+                </InputSelect>
+                <ValidationMessage id="country-error" For="() => Input!.Country" />
+            </div>
+            <p id="country-hint" class="hint">Where the event takes place. The times and the price below are for this country.</p>
+
+            <div class="field-pair">
+                <div class="field">
+                    <label for="starts-at">Event starts</label>
+                    <InputDate id="starts-at" Type="InputDateType.DateTimeLocal" required
+                               aria-describedby="country-hint starts-at-error" @bind-Value="Input!.StartsAt" />
+                    <ValidationMessage id="starts-at-error" For="() => Input!.StartsAt" />
+                </div>
+                <div class="field">
+                    <label for="on-sale-at">Sale opens</label>
+                    <InputDate id="on-sale-at" Type="InputDateType.DateTimeLocal" required
+                               aria-describedby="country-hint on-sale-at-error" @bind-Value="Input!.OnSaleAt" />
+                    <ValidationMessage id="on-sale-at-error" For="() => Input!.OnSaleAt" />
+                </div>
+            </div>
+
+            <div class="field-pair">
+                <div class="field">
+                    <label for="rows">Rows</label>
+                    <InputNumber id="rows" min="1" max="@NewEvent.MaxSeats" required
+                                 aria-describedby="seats-hint rows-error" @bind-Value="Input!.Rows" />
+                    <ValidationMessage id="rows-error" For="() => Input!.Rows" />
+                </div>
+                <div class="field">
+                    <label for="seats-per-row">Seats per row</label>
+                    <InputNumber id="seats-per-row" min="1" max="@NewEvent.MaxSeats" required
+                                 aria-describedby="seats-hint seats-per-row-error" @bind-Value="Input!.SeatsPerRow" />
+                    <ValidationMessage id="seats-per-row-error" For="() => Input!.SeatsPerRow" />
+                </div>
+            </div>
+            <p id="seats-hint" class="hint">At most @NewEvent.MaxSeats.ToString("N0") seats in total.</p>
+
+            <div class="field">
+                <label for="price">Price per seat</label>
+                <InputNumber id="price" min="1" required aria-describedby="country-hint price-error" @bind-Value="Input!.Price" />
+                <ValidationMessage id="price-error" For="() => Input!.Price" />
+            </div>
+
+            <button type="submit">Check event</button>
+        </EditForm>
+    </div>
+}
+
+@code {
+    private const string ClockChange = "The clocks change at this time. Choose another time.";
+
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _problems = default!;
+    private NewEvent? _checked;
+    private bool _opensImmediately;
+
+    [SupplyParameterFromForm(FormName = "check")]
+    private NewEventInput? Input { get; set; }
+
+    [SupplyParameterFromForm]
+    private string? Sealed { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // The venue's country first, because that is what the organizer typed.
+    private IEnumerable<CountryView> ViewsOfChecked =>
+        CountryView.All.OrderByDescending(view => view.Country == _checked!.Country);
+
+    private Guid OrganizerId => UserAccounts.GetId(HttpContext.User);
+
+    protected override void OnInitialized()
+    {
+        Input ??= new() { Country = HttpContext.GetCountry().Country };
+        _editContext = new(Input);
+        _problems = new(_editContext);
+
+        // Shows the check page again, because Blazor only accepts a form that is on the page. Details that cannot be
+        // opened leave it out, so the request is refused.
+        if (Sealed is not null)
+        {
+            _checked = Seal.Open(OrganizerId, Sealed);
+        }
+    }
+
+    private async Task CheckAsync()
+    {
+        CountryView country = CountryView.For(Input!.Country!.Value);
+        DateTimeOffset? startsAt = ReadTime(country, nameof(NewEventInput.StartsAt), Input.StartsAt!.Value);
+        DateTimeOffset? onSaleAt = ReadTime(country, nameof(NewEventInput.OnSaleAt), Input.OnSaleAt!.Value);
+        if (startsAt is null || onSaleAt is null)
+        {
+            return;
+        }
+
+        // A new ID for every check. With the old one, changed details would look like an event that already exists.
+        NewEvent newEvent = new(
+            Guid.CreateVersion7(),
+            Input.Name!.Trim(),
+            country.Country,
+            startsAt.Value,
+            onSaleAt.Value,
+            Input.Rows!.Value,
+            Input.SeatsPerRow!.Value,
+            Input.Price!.Value);
+
+        EventCheck check = await Publisher.CheckAsync(newEvent, HttpContext.RequestAborted);
+        if (check.Problems.Count > 0)
+        {
+            Show(check.Problems);
+            return;
+        }
+
+        _checked = newEvent;
+        _opensImmediately = check.OpensImmediately;
+        Sealed = Seal.Seal(OrganizerId, newEvent);
+    }
+
+    private async Task PublishAsync()
+    {
+        IReadOnlyList<EventProblem> problems =
+            await Publisher.PublishAsync(OrganizerId, _checked!, HttpContext.RequestAborted);
+        if (problems.Count > 0)
+        {
+            // The start can have passed while the organizer was checking.
+            ChangeDetails();
+            Show(problems);
+            return;
+        }
+
+        Navigation.NavigateTo($"/organizer/events/{_checked!.Id}/published");
+    }
+
+    private void ChangeDetails()
+    {
+        Input!.CopyFrom(_checked!);
+        _checked = null;
+    }
+
+    private DateTimeOffset? ReadTime(CountryView country, string field, DateTime localTime)
+    {
+        DateTimeOffset? time = country.ToUtc(localTime);
+        if (time is null)
+        {
+            Show([new EventProblem(field, ClockChange)]);
+        }
+
+        return time;
+    }
+
+    private void Show(IEnumerable<EventProblem> problems)
+    {
+        foreach (EventProblem problem in problems)
+        {
+            _problems.Add(_editContext.Field(problem.Field), problem.Message);
+        }
+
+        _editContext.NotifyValidationStateChanged();
+    }
+}

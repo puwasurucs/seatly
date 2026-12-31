@@ -1,12 +1,26 @@
 namespace Seatly.Seating.Data;
 
-/// <summary>The SQL that decides who gets a seat (ADRs 1 and 2).</summary>
+/// <summary>The SQL that creates seats and decides who gets one (ADRs 1 and 2).</summary>
 internal static class SeatSql
 {
     /// <summary>
     /// The only definition of "free", for a seat with the alias s. A seat with an owner but no expiry time is not free.
     /// </summary>
     public const string IsFree = "(s.hold_id IS NULL OR s.hold_expires_at <= now())";
+
+    public const string AddEvent =
+        """
+        INSERT INTO seating.events (id, name, price, on_sale_at, starts_at, country)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        """;
+
+    /// <summary>One statement for up to 10,000 seats, so that none of them has to be sent from the app.</summary>
+    public const string AddSeats =
+        """
+        INSERT INTO seating.seats (event_id, row_number, seat_number)
+        SELECT $1, r, n
+        FROM generate_series(1, $2) AS r, generate_series(1, $3) AS n
+        """;
 
     /// <summary>Creates the hold only while the event is on sale.</summary>
     public const string CreateHold =

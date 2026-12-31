@@ -1,0 +1,22 @@
+@using Microsoft.AspNetCore.Diagnostics
+
+<form method="post" action="/country" class="country-picker" aria-label="Country for times and prices">
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    @foreach (CountryView view in CountryView.All)
+    {
+        <button type="submit" name="country" value="@view.Country" aria-pressed="@(view == HttpContext.GetCountry() ? "true" : "false")">
+            @view.Name
+        </button>
+    }
+</form>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // Error pages are shown at the address that failed, but the request path is then their own.
+    private string ReturnUrl =>
+        HttpContext.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath
+        ?? HttpContext.Features.Get<IExceptionHandlerPathFeature>()?.Path
+        ?? HttpContext.Request.Path;
+}
