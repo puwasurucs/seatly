@@ -13,6 +13,7 @@ One decision per file. An accepted ADR is never rewritten; a new ADR supersedes 
 | [0007](0007-protect-checkout-and-holds.md) | Protect checkout and holds against slow gateways and abuse | Accepted |
 | [0008](0008-share-event-data-with-seating.md) | Copy an event's sale details to Seating | Accepted |
 | [0009](0009-refine-checkout-and-hold-limits.md) | Refine the checkout and hold limits | Accepted |
+| [0010](0010-access-data-with-ef-core.md) | Access data with EF Core and one shared connection | Accepted |
 
 ## Notes
 

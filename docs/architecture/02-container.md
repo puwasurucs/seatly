@@ -1,6 +1,6 @@
 # Level 2: Containers
 
-**Status:** Matches ADRs 1 to 9
+**Status:** Matches ADRs 1 to 10
 
 The separately running parts of Seatly. The reasons for this structure are in the [ADRs](../adr/README.md).
 

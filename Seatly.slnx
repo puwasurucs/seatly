@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Seatly.Bookings/Seatly.Bookings.csproj" />
+    <Project Path="src/Seatly.Events/Seatly.Events.csproj" />
+    <Project Path="src/Seatly.Payments/Seatly.Payments.csproj" />
+    <Project Path="src/Seatly.Seating/Seatly.Seating.csproj" />
+    <Project Path="src/Seatly.Web/Seatly.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Seatly.Tests/Seatly.Tests.csproj" />
+  </Folder>
+</Solution>
