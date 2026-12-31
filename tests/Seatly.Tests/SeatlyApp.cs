@@ -17,7 +17,8 @@ public sealed class SeatlyApp : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
 
-    public string ConnectionString => _postgres.GetConnectionString();
+    // PostgreSQL accepts 100 connections by default, and some tests run two copies of the app.
+    public string ConnectionString => $"{_postgres.GetConnectionString()};Maximum Pool Size=20";
 
     public async ValueTask InitializeAsync()
     {
