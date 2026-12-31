@@ -17,7 +17,7 @@ flowchart TB
         worker["<b>Background worker</b><br/>[Component]<br/>Emails, retries and<br/>payment checks"]
     end
 
-    db[("<b>Database</b><br/>[Container]")]
+    db[("<b>Database</b><br/>[Container: PostgreSQL 18]")]
     gateway["<b>Mock payment gateway</b><br/>[External system]"]
     email["<b>Email provider</b><br/>[External system]"]
 
@@ -36,11 +36,11 @@ flowchart TB
     payments -->|"Requests charges and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
     worker -->|"Sends due emails<br/>[JSON over HTTPS]"| email
 
-    events -->|"Events and organizers<br/>[Database protocol over TLS]"| db
-    seating -->|"Seats and holds<br/>[Database protocol over TLS]"| db
-    bookings -->|"Bookings and due emails<br/>[Database protocol over TLS]"| db
-    payments -->|"Payments and refunds<br/>[Database protocol over TLS]"| db
-    worker -->|"Finds pending work<br/>[Database protocol over TLS]"| db
+    events -->|"Events and organizers<br/>[PostgreSQL protocol over TLS]"| db
+    seating -->|"Seats and holds<br/>[PostgreSQL protocol over TLS]"| db
+    bookings -->|"Bookings and due emails<br/>[PostgreSQL protocol over TLS]"| db
+    payments -->|"Payments and refunds<br/>[PostgreSQL protocol over TLS]"| db
+    worker -->|"Finds pending work<br/>[PostgreSQL protocol over TLS]"| db
 ```
 
 | Component | Description |

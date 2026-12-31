@@ -6,6 +6,7 @@ One decision per file. An accepted ADR is never rewritten; a new ADR supersedes 
 |---|---|---|
 | [0001](0001-prevent-double-booking.md) | Prevent double booking with conditional updates | Accepted |
 | [0002](0002-expire-holds-by-time.md) | Expire holds by checking the time | Accepted |
+| [0003](0003-use-postgresql.md) | Use PostgreSQL as the primary database | Accepted |
 
 ## Notes
 

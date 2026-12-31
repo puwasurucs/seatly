@@ -11,7 +11,7 @@ flowchart TB
 
     subgraph boundary["Seatly"]
         app["<b>Seatly app</b><br/>[Container: ASP.NET Core, Blazor]<br/>Web pages, booking rules<br/>and background work"]
-        db[("<b>Database</b><br/>[Container: product not chosen]<br/>Events, seats, holds, bookings,<br/>payments and pending work")]
+        db[("<b>Database</b><br/>[Container: PostgreSQL 18]<br/>Events, seats, holds, bookings,<br/>payments and pending work")]
     end
 
     gateway["<b>Mock payment gateway</b><br/>[External system: ASP.NET Core]"]
@@ -19,7 +19,7 @@ flowchart TB
 
     organizer -->|"Signs in and publishes events<br/>[HTTPS]"| app
     buyer -->|"Browses, holds, pays and cancels<br/>[HTTPS]"| app
-    app -->|"Reads and writes all state<br/>[Database protocol over TLS]"| db
+    app -->|"Reads and writes all state<br/>[PostgreSQL protocol over TLS]"| db
     app -->|"Requests payments and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
     gateway -->|"Reports payment and refund results<br/>[Webhook, JSON over HTTPS]"| app
     app -->|"Sends emails<br/>[JSON over HTTPS]"| email
@@ -29,7 +29,7 @@ flowchart TB
 | Element | Why it exists |
 |---|---|
 | Seatly app | One deployable for pages, booking rules and background work. It runs as at least two identical copies, because a single copy would make every restart an outage. |
-| Database | The only place state is kept, so it alone decides who gets a seat. If it is down, Seatly stops selling. |
+| Database | PostgreSQL, see [ADR 3](../adr/0003-use-postgresql.md). The only place state is kept, so it alone decides who gets a seat. If it is down, Seatly stops selling. |
 | Mock payment gateway | Deployed separately, so that network failures between it and Seatly are real. |
 | Email provider | Delivers mail that Seatly has already recorded as due. |
 
@@ -45,7 +45,6 @@ The seat map and hold actions are also plain HTTP endpoints, so load tests can c
 |---|---|
 | Static pages are enough to pick from 10,000 seats, for example by showing a range of rows at a time | ADR on on-sale spikes |
 | One app instead of several services | ADR on architecture style |
-| One database for all state | ADR on the primary database |
 | Seatly calls the gateway directly, and results arrive by webhook | ADR on payment flow |
 | Pending work is stored in the database, with no message broker | ADR on payment flow |
 | No cache and no waiting room | ADR on on-sale spikes |
