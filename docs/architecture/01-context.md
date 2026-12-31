@@ -1,12 +1,12 @@
 # Level 1: System context
 
-**Status:** Matches ADRs 1 to 10
+**Status:** Matches ADRs 1 to 12
 
 Who uses Seatly, and which external systems it depends on.
 
 ```mermaid
 flowchart TB
-    organizer["<b>Organizer</b><br/>[Person]<br/>Creates events"]
+    organizer["<b>Organizer or admin</b><br/>[Person]<br/>Creates events"]
     buyer["<b>Buyer</b><br/>[Person]<br/>Books and cancels seats"]
 
     subgraph boundary["Seatly"]
@@ -26,7 +26,7 @@ flowchart TB
 
 | Element | Description |
 |---|---|
-| Organizer | Has an account. Creates and publishes events, but cannot edit or cancel them in v1. |
+| Organizer or admin | Has an account. Creates and publishes events, but cannot edit or cancel them yet. An organizer manages their own events, and an admin all of them, see [ADR 11](../adr/0011-sign-in-with-identity.md). |
 | Buyer | Has no account. Identified by a secret cookie during a hold, and by a secret link for a booking. |
 | Seatly | Owns events, seats, holds, bookings and the record of every payment and refund. |
 | Mock payment gateway | We build it, but Seatly treats it as a system it does not control. It can decline, respond slowly, time out after charging, and send duplicate or late results. |

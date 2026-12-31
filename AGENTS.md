@@ -4,7 +4,7 @@ A high-concurrency ticket booking system, built to learn system design. Users br
 
 - **Main rule:** a seat is never sold twice.
 - **Stack:** ASP.NET Core, Blazor static server rendering, PostgreSQL 18, Azure (short test runs only).
-- **Status:** phase 2 (hold seats) built. Seats can be held through an HTTP endpoint, but nothing can publish an event or take a payment yet.
+- **Status:** phase 3 (create events) built. Organizers can publish events and seats can be held through an HTTP endpoint, but there is no seat map and nothing can take a payment yet.
 
 ## Design
 
@@ -24,6 +24,9 @@ Read the relevant document before changing behaviour:
 - `ModuleRuleTests` enforces [ADR 6](docs/adr/0006-modular-monolith.md). If it fails, fix the code, not the list of allowed dependencies.
 - `SeatSql.IsFree` is the only definition of a free seat. Use it in every query about free seats.
 - Follow [ADR 10](docs/adr/0010-access-data-with-ef-core.md) for transactions and seat updates.
+- Organizer pages need `[Authorize(Policy = EventsModule.CanManageEvents)]`. Load an event for its organizer through `PublishedEvents.FindOwnedAsync`, which checks who may manage it ([ADR 11](docs/adr/0011-sign-in-with-identity.md)).
+- A POST endpoint that reads no form must check `IAntiforgeryValidationFeature` itself, as `SignOutEndpoint` does.
+- Show times and prices only through `CountryView`, and read typed times with the event's country ([ADR 12](docs/adr/0012-show-times-and-prices-by-country.md)).
 - Pages use static server rendering only. Do not add an interactive render mode.
 - Add a migration with `dotnet tool restore`, then `dotnet ef migrations add <Name> -p src/Seatly.<Module> -s src/Seatly.Web -c <Module>DbContext -o Data/Migrations`.
 - Package versions belong in `Directory.Packages.props`. Never set the app version in a file, because it comes from the Git tag.

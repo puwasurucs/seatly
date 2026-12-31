@@ -1,0 +1,84 @@
+@page "/organizer/sign-in"
+@using System.ComponentModel.DataAnnotations
+@layout OrganizerLayout
+@inject NavigationManager Navigation
+@inject UserAccounts Accounts
+
+<PageTitle>@(_failed || _invalid ? "Error: " : null)Organizer sign in - Seatly</PageTitle>
+
+<h1>Organizer sign in</h1>
+
+<div class="card">
+    @if (_failed)
+    {
+        <p class="message error" role="alert">
+            <strong>You are not signed in.</strong> Check the email and password. After 5 wrong passwords, an account is
+            locked for 15 minutes.
+        </p>
+    }
+
+    <EditForm Model="Input" FormName="sign-in" OnValidSubmit="SignInAsync" OnInvalidSubmit="() => _invalid = true">
+        <DataAnnotationsValidator />
+
+        <div class="field">
+            <label for="email">Email</label>
+            <InputText id="email" type="email" autocomplete="username" required
+                       aria-describedby="email-error" @bind-Value="Input!.Email" />
+            <ValidationMessage id="email-error" For="() => Input!.Email" />
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="Input.Password" autocomplete="current-password" required
+                   aria-invalid="@(context.GetValidationMessages(() => Input!.Password!).Any() ? "true" : null)"
+                   aria-describedby="password-error" />
+            <ValidationMessage id="password-error" For="() => Input!.Password" />
+        </div>
+
+        <button type="submit">Sign in</button>
+    </EditForm>
+</div>
+
+@code {
+    private bool _failed;
+    private bool _invalid;
+
+    [SupplyParameterFromForm]
+    private SignInInput? Input { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+
+        if (HttpContext.User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo("/organizer/events/new");
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        if (await Accounts.SignInAsync(Input!.Email!, Input.Password!))
+        {
+            Navigation.NavigateTo("/organizer/events/new");
+        }
+        else
+        {
+            _failed = true;
+        }
+    }
+
+    private sealed class SignInInput
+    {
+        [Required(ErrorMessage = "Enter your email.")]
+        [StringLength(256, ErrorMessage = "The email is too long.")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Enter your password.")]
+        [StringLength(UserAccounts.MaxPasswordLength, ErrorMessage = "The password is too long.")]
+        public string? Password { get; set; }
+    }
+}

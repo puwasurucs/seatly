@@ -1,0 +1,60 @@
+@page "/organizer/events/{Id:guid}/published"
+@attribute [Authorize(Policy = EventsModule.CanManageEvents)]
+@layout OrganizerLayout
+@inject NavigationManager Navigation
+@inject PublishedEvents PublishedEvents
+
+@if (_event is not null)
+{
+    <PageTitle>@_event.Name is published - Seatly</PageTitle>
+
+    <h1>@_event.Name is published</h1>
+
+    <div class="card">
+        <p>
+            Buyers can see it now.
+            @(_event.Status switch
+            {
+                SaleStatus.NotOpenYet => $"The sale opens {CountryView.For(_event.Country).FormatTime(_event.OnSaleAt)}.",
+                SaleStatus.Open => "The sale is open.",
+                _ => "The event has started, so the sale has ended.",
+            })
+        </p>
+        <div class="buttons">
+            <a class="button" href="/events/@_event.Id">View event</a>
+            <a class="button secondary" href="/organizer/events/new">Create another</a>
+        </div>
+    </div>
+}
+else if (_denied)
+{
+    <AccessDenied />
+}
+
+@code {
+    private PublishedEvent? _event;
+    private bool _denied;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        switch (await PublishedEvents.FindOwnedAsync(HttpContext.User, Id, HttpContext.RequestAborted))
+        {
+            case OwnedEventResult.Found found:
+                _event = found.Event;
+                break;
+            case OwnedEventResult.NotAllowed:
+                _denied = true;
+                HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+                break;
+            default:
+                Navigation.NotFound();
+                break;
+        }
+    }
+}

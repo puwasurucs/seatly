@@ -2,7 +2,7 @@
 
 **Status:** Approved 2026-12-31
 
-v1 in ten phases. Each phase is one branch and one pull request, and ends with a review by the project owner. A phase starts only after the previous one is approved.
+v1 in ten phases, and a small phase 3b that was added later. Each phase is one branch and one pull request, and ends with a review by the project owner. A phase starts only after the previous one is approved.
 
 The order puts the main rule first: a seat is never sold twice. Everything runs locally until phase 10.
 
@@ -11,12 +11,13 @@ The order puts the main rule first: a seat is never sold twice. Everything runs 
 | 1 | Foundation | `v0.1.0` | An empty app runs against PostgreSQL, and the module rules are tested |
 | 2 | Hold seats | `v0.2.0` | Many buyers compete for the same seats, and no seat has two owners |
 | 3 | Create events | `v0.3.0` | An organizer can publish an event, and buyers can see it |
-| 4 | Seat map | `v0.4.0` | A buyer can choose and hold seats in the browser |
-| 5 | Pay and confirm | `v0.5.0` | A buyer can pay and see a confirmed booking |
-| 6 | Recover from failures | `v0.6.0` | Stopping the app at any step loses no payment, refund or email |
-| 7 | Cancel a booking | `v0.7.0` | A buyer can cancel through the booking link and is refunded |
-| 8 | Protect against overload | `v0.8.0` | A slow gateway or a greedy script does not stop other buyers |
-| 9 | Local load test | `v0.9.0` | The load test works, and shows where the app slows down first |
+| 3b | Edit events | `v0.4.0` | An organizer can correct their own event, and an admin any event |
+| 4 | Seat map | `v0.5.0` | A buyer can choose and hold seats in the browser |
+| 5 | Pay and confirm | `v0.6.0` | A buyer can pay and see a confirmed booking |
+| 6 | Recover from failures | `v0.7.0` | Stopping the app at any step loses no payment, refund or email |
+| 7 | Cancel a booking | `v0.8.0` | A buyer can cancel through the booking link and is refunded |
+| 8 | Protect against overload | `v0.9.0` | A slow gateway or a greedy script does not stop other buyers |
+| 9 | Local load test | `v0.10.0` | The load test works, and shows where the app slows down first |
 | 10 | Azure load test | `v1.0.0` | Measured results at full peak, and everything deleted afterwards |
 
 ## Versions and tags
@@ -60,10 +61,18 @@ Covers F3, F6, F7, F8 and F18 (making a hold).
 
 - Organizer sign-in, create, check and publish. The public event list.
 - Publishing saves the event, its seats and the copied details in one transaction.
+- Sign-in with ASP.NET Core Identity, with roles, a named policy and an ownership check ([ADR 11](adr/0011-sign-in-with-identity.md)). The project owner creates accounts with a command.
+- Times and prices for Sri Lanka and Sweden ([ADR 12](adr/0012-show-times-and-prices-by-country.md)).
 
-**Decide first:** how an organizer gets an account. The suggestion is a command that the project owner runs, with no public sign-up (design review, issue 15).
+Covers F1, F2, F4 and F20, and the event list in F5.
 
-Covers F1, F2 and F4, and the event list in F5.
+## 3b. Edit events
+
+- A list of an organizer's events, and a page to edit one.
+- The name can change until the event starts, and the start time until the sale opens. Nothing else can change.
+- The ownership check from ADR 11 decides who may edit.
+
+**Decide first:** the two new screens, and a new ADR. [ADR 8](adr/0008-share-event-data-with-seating.md) and F4 rely on events that never change.
 
 ## 4. Seat map
 
@@ -82,6 +91,8 @@ Covers the rest of F5.
 - A payment that does not confirm a booking is recorded as owed a refund. Phase 6 pays it back.
 
 Covers F9, F16 and F18 (paying), and F10 and F12 except the email.
+
+**Decide first:** which currency a buyer is charged in, when it differs from the event's (ADR 12).
 
 ## 6. Recover from failures
 

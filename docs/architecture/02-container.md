@@ -1,12 +1,12 @@
 # Level 2: Containers
 
-**Status:** Matches ADRs 1 to 10
+**Status:** Matches ADRs 1 to 12
 
 The separately running parts of Seatly. The reasons for this structure are in the [ADRs](../adr/README.md).
 
 ```mermaid
 flowchart TB
-    organizer["<b>Organizer</b><br/>[Person]"]
+    organizer["<b>Organizer or admin</b><br/>[Person]"]
     buyer["<b>Buyer</b><br/>[Person]"]
 
     subgraph boundary["Seatly"]
@@ -29,7 +29,7 @@ flowchart TB
 | Element | Why it exists |
 |---|---|
 | Seatly app | A modular monolith, see [ADR 6](../adr/0006-modular-monolith.md): one deployable for pages, booking rules and background work. It runs as at least two identical copies, because a single copy would make every restart an outage. |
-| Database | PostgreSQL, see [ADR 3](../adr/0003-use-postgresql.md). The only place state is kept, so it alone decides who gets a seat. It also stores unfinished work, so no message broker is needed, see [ADR 4](../adr/0004-payment-flow-and-recovery.md). If it is down, Seatly stops selling. |
+| Database | PostgreSQL, see [ADR 3](../adr/0003-use-postgresql.md). The only place state is kept, so it alone decides who gets a seat. It also stores unfinished work, so no message broker is needed, see [ADR 4](../adr/0004-payment-flow-and-recovery.md), and the keys that let every copy read the same sign-in cookies, see [ADR 11](../adr/0011-sign-in-with-identity.md). If it is down, Seatly stops selling. |
 | Mock payment gateway | Deployed separately, so that network failures between it and Seatly are real. |
 | Email provider | Delivers mail that Seatly has already recorded as due. |
 

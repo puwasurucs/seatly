@@ -1,34 +1,51 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
-using Seatly.Seating.Data;
+using Seatly.Seating;
 
 namespace Seatly.Tests;
 
-/// <summary>Creates events directly in Seating's tables, because no module can publish one yet.</summary>
+/// <summary>
+/// Creates events through Seating, as publishing does. Publishing itself refuses an event that has already started,
+/// and the hold tests need those too.
+/// </summary>
 internal static class TestEvents
 {
     /// <summary>The times are relative to the database's clock, and the event is on sale by default.</summary>
     public static async Task<Guid> CreateEventAsync(
         this SeatlyApp app, int rows = 1, int seatsPerRow = 4, TimeSpan? opensIn = null, TimeSpan? startsIn = null)
     {
-        Guid id = Guid.CreateVersion7();
-        TimeSpan opening = opensIn ?? TimeSpan.FromHours(-1);
-        TimeSpan start = startsIn ?? TimeSpan.FromHours(1);
+        await using NpgsqlConnection connection = new(app.ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using NpgsqlTransaction transaction =
+            await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
 
-        await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<SeatingDbContext>().Database.ExecuteSqlAsync(
-            $"""
-            WITH event AS (
-                INSERT INTO seating.events (id, name, price, on_sale_at, starts_at)
-                VALUES ({id}, 'Test event', 250, now() + {opening}, now() + {start})
-                RETURNING id)
-            INSERT INTO seating.seats (event_id, row_number, seat_number)
-            SELECT event.id, r, n
-            FROM event, generate_series(1, {rows}) AS r, generate_series(1, {seatsPerRow}) AS n
-            """,
-            TestContext.Current.CancellationToken);
+        Guid id = await transaction.CreateEventAsync(rows, seatsPerRow, opensIn, startsIn);
+        await transaction.CommitAsync(TestContext.Current.CancellationToken);
 
         return id;
+    }
+
+    /// <inheritdoc cref="CreateEventAsync(SeatlyApp, int, int, TimeSpan?, TimeSpan?)"/>
+    public static async Task<Guid> CreateEventAsync(
+        this NpgsqlTransaction transaction,
+        int rows = 1,
+        int seatsPerRow = 4,
+        TimeSpan? opensIn = null,
+        TimeSpan? startsIn = null)
+    {
+        await using NpgsqlCommand command = new("SELECT now()", transaction.Connection, transaction);
+        DateTimeOffset now = (DateTime)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
+
+        EventDetails details = new(
+            Guid.CreateVersion7(),
+            "Test event",
+            Country.Sweden,
+            250,
+            now + (opensIn ?? TimeSpan.FromHours(-1)),
+            now + (startsIn ?? TimeSpan.FromHours(1)));
+        await EventSeats.AddAsync(
+            transaction, details, rows, seatsPerRow, TestContext.Current.CancellationToken);
+
+        return details.Id;
     }
 }

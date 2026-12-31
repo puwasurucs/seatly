@@ -1,0 +1,29 @@
+@page "/not-found"
+@page "/status/{Code:int}"
+
+@switch (Code)
+{
+    case StatusCodes.Status403Forbidden:
+        <AccessDenied />
+        break;
+    case StatusCodes.Status404NotFound:
+        <PageTitle>Page not found - Seatly</PageTitle>
+        <h1>Page not found</h1>
+        <div class="card">
+            <p>There is no page at this address.</p>
+            <a class="button" href="/">See all events</a>
+        </div>
+        break;
+    default:
+        <PageTitle>Something went wrong - Seatly</PageTitle>
+        <h1>Something went wrong</h1>
+        <div class="card">
+            <p>Seatly could not accept this request. Go back, reload the page and try again.</p>
+        </div>
+        break;
+}
+
+@code {
+    [Parameter]
+    public int Code { get; set; } = StatusCodes.Status404NotFound;
+}

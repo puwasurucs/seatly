@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+
+<header class="site-header">
+    <div class="page narrow">
+        <a class="brand" href="/">Seatly</a>
+        <div class="account">
+            <span>Organizer</span>
+            @if (HttpContext.User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" action="/organizer/sign-out">
+                    <button type="submit" class="link-button">Sign out</button>
+                </form>
+            }
+        </div>
+    </div>
+</header>
+
+<main class="page narrow">
+    @Body
+</main>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+}

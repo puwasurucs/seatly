@@ -1,5 +1,48 @@
 @page "/"
+@inject PublishedEvents PublishedEvents
 
-<PageTitle>Seatly</PageTitle>
+<PageTitle>Events - Seatly</PageTitle>
 
-<h1>Seatly</h1>
+<h1>Events</h1>
+
+@if (_events.Count == 0)
+{
+    <p>There are no upcoming events.</p>
+}
+else
+{
+    <ul class="event-list">
+        @foreach (PublishedEvent item in _events)
+        {
+            <li class="card event">
+                <div>
+                    <h2>@item.Name</h2>
+                    <p>@Country.FormatTime(item.StartsAt)</p>
+                    <p class="muted">
+                        In @CountryView.For(item.Country).Name. @Country.FormatPrice(item.Price, item.Country) per seat.
+                        @(item.Status == SaleStatus.Open
+                            ? "On sale now."
+                            : $"Sale opens {Country.FormatTime(item.OnSaleAt)}.")
+                    </p>
+                </div>
+                <a class="button @(item.Status == SaleStatus.Open ? null : "secondary")" href="/events/@item.Id">
+                    @(item.Status == SaleStatus.Open ? "Choose seats" : "View seats")<span class="visually-hidden"> for @item.Name</span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<PublishedEvent> _events = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private CountryView Country => HttpContext.GetCountry();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _events = await PublishedEvents.ListUpcomingAsync(HttpContext.RequestAborted);
+    }
+}

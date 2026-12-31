@@ -1,12 +1,12 @@
 # Level 3: Components of the Seatly app
 
-**Status:** Matches ADRs 1 to 10
+**Status:** Matches ADRs 1 to 12
 
 The Seatly app is the only container shown at this level, because it handles booking. Events, Seating, Bookings and Payments are the modules from [ADR 6](../adr/0006-modular-monolith.md). Each one changes only its own tables, and modules use each other only through public interfaces.
 
 ```mermaid
 flowchart TB
-    organizer["<b>Organizer</b><br/>[Person]"]
+    organizer["<b>Organizer or admin</b><br/>[Person]"]
     buyer["<b>Buyer</b><br/>[Person]"]
 
     subgraph app["Seatly app"]
@@ -39,7 +39,7 @@ flowchart TB
     payments -->|"Requests charges and refunds,<br/>checks their status<br/>[JSON over HTTPS]"| gateway
     worker -->|"Sends due emails<br/>[JSON over HTTPS]"| email
 
-    events -->|"Events and organizers<br/>[PostgreSQL protocol over TLS]"| db
+    events -->|"Events and accounts<br/>[PostgreSQL protocol over TLS]"| db
     seating -->|"Seats and holds<br/>[PostgreSQL protocol over TLS]"| db
     bookings -->|"Bookings and due emails<br/>[PostgreSQL protocol over TLS]"| db
     payments -->|"Payments and refunds<br/>[PostgreSQL protocol over TLS]"| db
@@ -48,7 +48,7 @@ flowchart TB
 
 | Component | Description |
 |---|---|
-| Events | Creates events and their seats, and enforces that a published event cannot change. Gives Seating a copy of the name, sale times and price, see [ADR 8](../adr/0008-share-event-data-with-seating.md). |
+| Events | Signs organizers and admins in, and checks who may manage an event, see [ADR 11](../adr/0011-sign-in-with-identity.md). Creates events and their seats, and enforces that a published event cannot change. Gives Seating a copy of the name, country, sale times and price, see [ADR 8](../adr/0008-share-event-data-with-seating.md) and [ADR 12](../adr/0012-show-times-and-prices-by-country.md). |
 | Seating | The only component that changes who owns a seat, so the "never sold twice" rule lives in one place. Also checks that the event is on sale, checks who owns a hold, and limits holds per network address, see [ADR 7](../adr/0007-protect-checkout-and-holds.md). |
 | Bookings | Moves a booking through payment, confirmation and cancellation. Sends or resends a charge only after Seating confirms that the hold is active and not already used. If it is not, the payment is closed. The only component that creates the secret booking link. |
 | Payments | The only component that talks to the gateway. Reports results through an interface that Bookings implements, so it does not depend on Bookings. Ignores duplicate results, refunds every success that does not confirm a booking, and gives every charge and refund a unique key. |

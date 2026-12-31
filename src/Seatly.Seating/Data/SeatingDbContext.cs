@@ -21,9 +21,11 @@ internal sealed class SeatingDbContext(DbContextOptions<SeatingDbContext> option
         {
             entity.ToTable("events", table =>
             {
+                table.HasCheckConstraint("ck_events_country", "country IN ('SriLanka', 'Sweden')");
                 table.HasCheckConstraint("ck_events_price", "price > 0");
                 table.HasCheckConstraint("ck_events_sale_times", "on_sale_at < starts_at");
             });
+            entity.Property(e => e.Country).HasConversion<string>();
             entity.Property(e => e.Price).HasPrecision(10, 2);
         });
 

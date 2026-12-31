@@ -16,7 +16,7 @@ partial class SeatingDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231120833_AddHolds";
+    public override string LastMigrationId => "20261231141600_ProtectPublishedEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -34,6 +34,11 @@ partial class SeatingDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid")
                     .HasColumnName("id");
+
+                b.Property<string>("Country")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("country");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -58,6 +63,8 @@ partial class SeatingDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("events", "seating", t =>
                     {
+                        t.HasCheckConstraint("ck_events_country", "country IN ('SriLanka', 'Sweden')");
+
                         t.HasCheckConstraint("ck_events_price", "price > 0");
 
                         t.HasCheckConstraint("ck_events_sale_times", "on_sale_at < starts_at");

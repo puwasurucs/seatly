@@ -1,0 +1,54 @@
+@page "/events/{Id:guid}"
+@inject NavigationManager Navigation
+@inject PublishedEvents PublishedEvents
+
+@if (_event is not null)
+{
+    <PageTitle>@_event.Name - Seatly</PageTitle>
+
+    <h1>@_event.Name</h1>
+    <p>@Country.FormatTime(_event.StartsAt). @Country.FormatPrice(_event.Price, _event.Country) per seat.</p>
+    <p class="muted">
+        In @Venue.Name.
+        @(Venue == Country ? null : $"At the venue it starts {Venue.FormatTime(_event.StartsAt)}.")
+    </p>
+
+    <div class="card">
+        <p>
+            @(_event.Status switch
+            {
+                SaleStatus.NotOpenYet => $"The sale opens {Country.FormatTime(_event.OnSaleAt)}.",
+                SaleStatus.Open => "On sale now.",
+                _ => "This event has started, so its seats are no longer sold.",
+            })
+        </p>
+        @if (_event.Status != SaleStatus.Ended)
+        {
+            <p class="muted">You cannot choose seats on this page yet. The seat map is still being built.</p>
+        }
+        <a class="button secondary" href="/">See all events</a>
+    </div>
+}
+
+@code {
+    private PublishedEvent? _event;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private CountryView Country => HttpContext.GetCountry();
+
+    private CountryView Venue => CountryView.For(_event!.Country);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _event = await PublishedEvents.FindAsync(Id, HttpContext.RequestAborted);
+        if (_event is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

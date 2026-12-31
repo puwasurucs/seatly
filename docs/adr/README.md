@@ -14,6 +14,8 @@ One decision per file. An accepted ADR is never rewritten; a new ADR supersedes 
 | [0008](0008-share-event-data-with-seating.md) | Copy an event's sale details to Seating | Accepted |
 | [0009](0009-refine-checkout-and-hold-limits.md) | Refine the checkout and hold limits | Accepted |
 | [0010](0010-access-data-with-ef-core.md) | Access data with EF Core and one shared connection | Accepted |
+| [0011](0011-sign-in-with-identity.md) | Sign in with ASP.NET Core Identity and shared keys | Accepted |
+| [0012](0012-show-times-and-prices-by-country.md) | Show times and prices for the visitor's country | Accepted |
 
 ## Notes
 
@@ -30,6 +32,6 @@ Later ADRs change some details of earlier ones. Where they differ, the later one
 
 Also:
 
-- ADR 7 adds to ADRs 1, 4 and 5, and ADR 8 adds to ADR 6. Read them together.
+- ADR 7 adds to ADRs 1, 4 and 5, ADR 8 adds to ADR 6, and ADR 12 adds the country to the copy in ADR 8. Read them together.
 - ADR 8 says that ADR 6 lets only Events depend on Seating. Bookings may depend on Seating too. The point is that Seating may not depend on Events.
 - ADR 1 quotes estimates for a 100-seat event with 10,000 people waiting. The decision still holds for the current estimates in the [requirements](../requirements.md): the database still settles every conflict, and there is less competition per seat.
