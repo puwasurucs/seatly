@@ -1,6 +1,6 @@
 # Level 3: Components of the Seatly app
 
-**Status:** Matches ADRs 1 to 9
+**Status:** Matches ADRs 1 to 10
 
 The Seatly app is the only container shown at this level, because it handles booking. Events, Seating, Bookings and Payments are the modules from [ADR 6](../adr/0006-modular-monolith.md). Each one changes only its own tables, and modules use each other only through public interfaces.
 

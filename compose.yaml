@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: seatly
+      # Committed on purpose, because this database only ever holds local test data.
+      POSTGRES_PASSWORD: seatly
+      POSTGRES_DB: seatly
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # From version 18 the image keeps its data in a subfolder of this path, not in /data.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seatly -d seatly"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:

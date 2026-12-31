@@ -4,7 +4,7 @@ A high-concurrency ticket booking system, built to learn system design. Users br
 
 - **Main rule:** a seat is never sold twice.
 - **Stack:** ASP.NET Core, Blazor static server rendering, PostgreSQL 18, Azure (short test runs only).
-- **Status:** design complete, nothing built yet.
+- **Status:** phase 1 (foundation) built. There are no booking features yet.
 
 ## Design
 
@@ -16,6 +16,16 @@ Read the relevant document before changing behaviour:
 - [Design review](docs/design-review.md): some issues are still open and name the stage where they must be handled.
 - [User interface](docs/ui/README.md): the approved screens and their styles.
 - [Build plan](docs/build-plan.md): the phases, in order. Build only the phase that is approved.
+
+## Code
+
+- Run and test commands are in the [README](README.md#run-it-locally).
+- `src/Seatly.Web` holds the pages, endpoints and startup. Each module is its own project, and its public types live in the root namespace. Everything else is `internal`.
+- `ModuleRuleTests` enforces [ADR 6](docs/adr/0006-modular-monolith.md). If it fails, fix the code, not the list of allowed dependencies.
+- Follow [ADR 10](docs/adr/0010-access-data-with-ef-core.md) for transactions and seat updates.
+- Pages use static server rendering only. Do not add an interactive render mode.
+- Add a migration with `dotnet tool restore`, then `dotnet ef migrations add <Name> -p src/Seatly.<Module> -s src/Seatly.Web -c <Module>DbContext -o Data/Migrations`.
+- Package versions belong in `Directory.Packages.props`. Never set the app version in a file, because it comes from the Git tag.
 
 ## Rules
 

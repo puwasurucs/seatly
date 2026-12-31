@@ -4,7 +4,7 @@ A high-concurrency ticket booking system, built to learn system design.
 
 Users browse events, hold seats for a limited time, pay, and get a confirmed booking. The main rule: **a seat is never sold twice**.
 
-**Status:** Design complete, nothing built yet
+**Status:** Foundation built, no booking features yet
 
 ## Planned v1 features
 
@@ -19,6 +19,20 @@ Payments go to a mock gateway that can decline, respond slowly and repeat itself
 ## Stack
 
 ASP.NET Core with Blazor, PostgreSQL and Azure, built as a modular monolith.
+
+## Run it locally
+
+You need the .NET 11 SDK and Docker.
+
+```shell
+docker compose up -d --wait
+dotnet run --project src/Seatly.Web -- migrate
+dotnet run --project src/Seatly.Web
+```
+
+The app listens on http://localhost:5064. `/health` checks the database, and `/version` names the exact build.
+
+Run all tests with `dotnet test`. They start their own PostgreSQL container, so only Docker has to be running.
 
 ## Design
 
