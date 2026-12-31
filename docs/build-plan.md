@@ -1,0 +1,107 @@
+# Build plan
+
+**Status:** Approved 2026-12-31
+
+v1 in ten phases. Each phase is one branch and one pull request, and ends with a review by the project owner. A phase starts only after the previous one is approved.
+
+The order puts the main rule first: a seat is never sold twice. Everything runs locally until phase 10.
+
+| # | Phase | Done when |
+|---|---|---|
+| 1 | Foundation | An empty app runs against PostgreSQL, and the module rules are tested |
+| 2 | Hold seats | Many buyers compete for the same seats, and no seat has two owners |
+| 3 | Create events | An organizer can publish an event, and buyers can see it |
+| 4 | Seat map | A buyer can choose and hold seats in the browser |
+| 5 | Pay and confirm | A buyer can pay and see a confirmed booking |
+| 6 | Recover from failures | Stopping the app at any step loses no payment, refund or email |
+| 7 | Cancel a booking | A buyer can cancel through the booking link and is refunded |
+| 8 | Protect against overload | A slow gateway or a greedy script does not stop other buyers |
+| 9 | Local load test | The load test works, and shows where the app slows down first |
+| 10 | Azure load test | Measured results at full peak, and everything deleted afterwards |
+
+## 1. Foundation
+
+- The app with its four modules, one database schema per module, and PostgreSQL 18 in Docker.
+- Tests that start their own PostgreSQL container.
+- The automated test for the module rules ([ADR 6](adr/0006-modular-monolith.md)).
+- A build that runs all tests on every pull request.
+
+## 2. Hold seats
+
+- Seats, holds, conditional updates and expiry by time ([ADRs 1](adr/0001-prevent-double-booking.md) [and 2](adr/0002-expire-holds-by-time.md)).
+- The HTTP endpoint for holding seats, with the secret cookie ([ADR 7](adr/0007-protect-checkout-and-holds.md)).
+- Refusing holds before the sale opens and after the event starts ([ADR 8](adr/0008-share-event-data-with-seating.md)).
+- Tests create events directly, because there is no organizer page yet.
+
+**Main test:** many overlapping holds of 1 to 4 seats at the same time, through two copies of the app. No seat has two owners, and no hold has only some of its seats.
+
+Covers F3, F6, F7, F8 and F18 (making a hold).
+
+## 3. Create events
+
+- Organizer sign-in, create, check and publish. The public event list.
+- Publishing saves the event, its seats and the copied details in one transaction.
+
+**Decide first:** how an organizer gets an account. The suggestion is a command that the project owner runs, with no public sign-up (design review, issue 15).
+
+Covers F1, F2 and F4, and the event list in F5.
+
+## 4. Seat map
+
+- The seat map page and its script, and availability at 1 bit per seat ([ADR 5](adr/0005-handle-on-sale-spikes.md)).
+- The messages for seats just taken, not on sale yet and sale ended.
+
+Covers the rest of F5.
+
+## 5. Pay and confirm
+
+- The mock gateway as a separate app, with signed webhooks.
+- Details, summary, payment and confirmation pages, with the booking link.
+- Results are applied once, in the locking order from [ADR 7](adr/0007-protect-checkout-and-holds.md) and [ADR 9](adr/0009-refine-checkout-and-hold-limits.md).
+- A payment that does not confirm a booking is recorded as owed a refund. Phase 6 pays it back.
+
+Covers F9, F16 and F18 (paying), and F10 and F12 except the email.
+
+## 6. Recover from failures
+
+- The outbox and the background worker: unknown payments, refunds and emails, with retry limits ([ADR 4](adr/0004-payment-flow-and-recovery.md)).
+- Payment checks and refunds do not wait behind emails (design review, issue 13).
+- The mock can decline, answer slowly, time out after charging, and repeat or delay results.
+- A fake email provider that keeps messages instead of sending them.
+
+**Main test:** stop the app between every pair of steps. Afterwards, each charge has a confirmed booking or one full refund.
+
+Covers F17 and the emails in F10 and F12.
+
+## 7. Cancel a booking
+
+- The manage-booking page, the 24-hour limit and the refund.
+- Tests that hold, confirm and cancel the same seats at the same time.
+
+Covers F11, F13, F14 and F15.
+
+## 8. Protect against overload
+
+- Separate load limits, including gateway waits ([ADRs 5](adr/0005-handle-on-sale-spikes.md) [and 9](adr/0009-refine-checkout-and-hold-limits.md)).
+- The limit on active holds and hold attempts per network address, and the cleanup of stored addresses.
+- The remaining messages.
+
+**Decide first:** which load limit the payment page's repeated checks count towards. No ADR covers them. The suggestion is their own small limit, so that waiting buyers cannot block new payments.
+
+Covers F19.
+
+## 9. Local load test
+
+- A load test that raises traffic in steps and checks afterwards that no seat was sold twice.
+- Starting values for the load limits.
+
+A laptop shows whether the behaviour is correct, not whether it is fast enough ([ADR 3](adr/0003-use-postgresql.md)).
+
+## 10. Azure load test
+
+**Before anything is created:** a cost estimate and the project owner's approval, a budget alert, and one command that deletes everything (design review, issue 7). Only the fake email provider is used.
+
+- Enough app copies are started before the test (issue 10).
+- The full peak is measured against the targets in the [requirements](requirements.md). This answers issue 3.
+- If the seat map misses its target, the in-app cache is the next step, in a new ADR.
+- Everything is deleted, and the deletion is confirmed.

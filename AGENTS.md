@@ -14,6 +14,8 @@ Read the relevant document before changing behaviour:
 - [Decisions](docs/adr/README.md): accepted ADRs are binding, and the notes there list details that a later ADR changed. To change one, propose a new ADR that supersedes it; never rewrite an accepted ADR.
 - [Diagrams](docs/architecture/): update them when a decision changes them.
 - [Design review](docs/design-review.md): some issues are still open and name the stage where they must be handled.
+- [User interface](docs/ui/README.md): the approved screens and their styles.
+- [Build plan](docs/build-plan.md): the phases, in order. Build only the phase that is approved.
 
 ## Rules
 
