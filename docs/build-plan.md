@@ -6,18 +6,34 @@ v1 in ten phases. Each phase is one branch and one pull request, and ends with a
 
 The order puts the main rule first: a seat is never sold twice. Everything runs locally until phase 10.
 
-| # | Phase | Done when |
+| # | Phase | Release | Done when |
+|---|---|---|---|
+| 1 | Foundation | `v0.1.0` | An empty app runs against PostgreSQL, and the module rules are tested |
+| 2 | Hold seats | `v0.2.0` | Many buyers compete for the same seats, and no seat has two owners |
+| 3 | Create events | `v0.3.0` | An organizer can publish an event, and buyers can see it |
+| 4 | Seat map | `v0.4.0` | A buyer can choose and hold seats in the browser |
+| 5 | Pay and confirm | `v0.5.0` | A buyer can pay and see a confirmed booking |
+| 6 | Recover from failures | `v0.6.0` | Stopping the app at any step loses no payment, refund or email |
+| 7 | Cancel a booking | `v0.7.0` | A buyer can cancel through the booking link and is refunded |
+| 8 | Protect against overload | `v0.8.0` | A slow gateway or a greedy script does not stop other buyers |
+| 9 | Local load test | `v0.9.0` | The load test works, and shows where the app slows down first |
+| 10 | Azure load test | `v1.0.0` | Measured results at full peak, and everything deleted afterwards |
+
+## Versions and tags
+
+Versions follow [Semantic Versioning 2.0.0](https://semver.org/). A version below 1.0.0 means that Seatly is not finished and anything may still change.
+
+| Change | Version | Example |
 |---|---|---|
-| 1 | Foundation | An empty app runs against PostgreSQL, and the module rules are tested |
-| 2 | Hold seats | Many buyers compete for the same seats, and no seat has two owners |
-| 3 | Create events | An organizer can publish an event, and buyers can see it |
-| 4 | Seat map | A buyer can choose and hold seats in the browser |
-| 5 | Pay and confirm | A buyer can pay and see a confirmed booking |
-| 6 | Recover from failures | Stopping the app at any step loses no payment, refund or email |
-| 7 | Cancel a booking | A buyer can cancel through the booking link and is refunded |
-| 8 | Protect against overload | A slow gateway or a greedy script does not stop other buyers |
-| 9 | Local load test | The load test works, and shows where the app slows down first |
-| 10 | Azure load test | Measured results at full peak, and everything deleted afterwards |
+| A phase is finished | Next minor version | `v0.2.0` to `v0.3.0` |
+| A bug is fixed between phases | Next patch version | `v0.2.0` to `v0.2.1` |
+| Only documents change | No new version | |
+
+- When a phase is approved and merged, its merge commit on `main` gets an annotated Git tag, such as `v0.2.0`, and a GitHub release with short notes.
+- A published tag is never moved or reused. A mistake gets a new patch version.
+- The tag is the only place where the version is set. The build reads it, and the app reports it, so test results can name the exact version.
+- Phase 10 tests a release candidate, `v1.0.0-rc.1`. If it meets the targets, the same commit is tagged `v1.0.0`. If not, the fix becomes `v1.0.0-rc.2` and is tested again.
+- After `v1.0.0`, a new feature raises the minor version, a fix raises the patch version, and a breaking change raises the major version.
 
 ## 1. Foundation
 
@@ -25,6 +41,7 @@ The order puts the main rule first: a seat is never sold twice. Everything runs 
 - Tests that start their own PostgreSQL container.
 - The automated test for the module rules ([ADR 6](adr/0006-modular-monolith.md)).
 - A build that runs all tests on every pull request.
+- The version taken from the Git tag and reported by the app.
 
 ## 2. Hold seats
 
