@@ -11,6 +11,12 @@ public static class SeatingModule
 {
     public static IServiceCollection AddSeatingModule(this IServiceCollection services)
     {
+        services.AddOptions<HoldOptions>()
+            .Validate(options => options.Duration > TimeSpan.Zero, "Holds:Duration must be longer than zero.")
+            .ValidateOnStart();
+
+        services.AddScoped<SeatHolds>();
+
         return services.AddDbContext<SeatingDbContext>((provider, options) => options
             .UseNpgsql(
                 provider.GetRequiredService<NpgsqlConnection>(),

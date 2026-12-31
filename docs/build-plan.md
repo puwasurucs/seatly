@@ -77,6 +77,8 @@ Covers the rest of F5.
 - The mock gateway as a separate app, with signed webhooks.
 - Details, summary, payment and confirmation pages, with the booking link.
 - Results are applied once, in the locking order from [ADR 7](adr/0007-protect-checkout-and-holds.md) and [ADR 9](adr/0009-refine-checkout-and-hold-limits.md).
+- Every page and endpoint for a hold is below `/holds/{id}`, because the secret cookie is sent only there.
+- The single retry after a deadlock (ADR 7). Holds alone cannot deadlock on seats, so phase 2 left it out.
 - A payment that does not confirm a booking is recorded as owed a refund. Phase 6 pays it back.
 
 Covers F9, F16 and F18 (paying), and F10 and F12 except the email.
@@ -113,6 +115,7 @@ Covers F19.
 
 - A load test that raises traffic in steps and checks afterwards that no seat was sold twice.
 - Starting values for the load limits.
+- Whether rejected holds cost too much. Each one writes and undoes a hold row, and its foreign key briefly locks the event's row. The next step is the unlocked check in [ADR 1](adr/0001-prevent-double-booking.md).
 
 A laptop shows whether the behaviour is correct, not whether it is fast enough ([ADR 3](adr/0003-use-postgresql.md)).
 

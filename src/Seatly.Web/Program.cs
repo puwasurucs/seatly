@@ -25,6 +25,8 @@ builder.Services
     .AddBookingsModule()
     .AddPaymentsModule();
 
+builder.Services.Configure<HoldOptions>(builder.Configuration.GetSection("Holds"));
+
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql", timeout: TimeSpan.FromSeconds(5));
 
@@ -53,6 +55,7 @@ app.UseHttpsRedirection();
 app.MapStaticAssets();
 app.MapHealthChecks("/health");
 app.MapGet("/version", () => AppVersion.Current);
+app.MapHoldEndpoints();
 app.MapRazorComponents<App>();
 
 app.Logger.LogInformation("Seatly {Version}, commit {Commit}", AppVersion.Current.Version, AppVersion.Current.Commit);

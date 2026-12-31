@@ -4,7 +4,7 @@ A high-concurrency ticket booking system, built to learn system design.
 
 Users browse events, hold seats for a limited time, pay, and get a confirmed booking. The main rule: **a seat is never sold twice**.
 
-**Status:** Foundation built, no booking features yet
+**Status:** Seats can be held through an HTTP endpoint. There are no pages for buyers or organizers yet
 
 ## Planned v1 features
 
