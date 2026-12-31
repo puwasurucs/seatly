@@ -26,13 +26,15 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org/). A version belo
 | Change | Version | Example |
 |---|---|---|
 | A phase is finished | Next minor version | `v0.2.0` to `v0.3.0` |
-| A bug is fixed between phases | Next patch version | `v0.2.0` to `v0.2.1` |
+| A bug is fixed between phases | Next patch version, or part of the next release | `v0.2.0` to `v0.2.1` |
 | Only documents change | No new version | |
 
-- When a phase is approved and merged, its merge commit on `main` gets an annotated Git tag, such as `v0.2.0`, and a GitHub release with short notes.
+- The project owner decides whether a pull request makes a release by adding one label: `release:minor`, `release:patch` or `release:major`. A pull request without a label makes no release.
+- After a labelled pull request is merged and the build passes on `main`, its merge commit gets an annotated Git tag, such as `v0.2.0`, and a GitHub release with generated notes.
+- A label added after the merge works too: run the `release` job again, before anything else is merged.
 - A published tag is never moved or reused. A mistake gets a new patch version.
 - The tag is the only place where the version is set. The build reads it, and the app reports it, so test results can name the exact version.
-- Phase 10 tests a release candidate, `v1.0.0-rc.1`. If it meets the targets, the same commit is tagged `v1.0.0`. If not, the fix becomes `v1.0.0-rc.2` and is tested again.
+- Release candidates and `v1.0.0` are tagged by hand, because both tags are on the same commit. Phase 10 tests a release candidate, `v1.0.0-rc.1`. If it meets the targets, the same commit is tagged `v1.0.0`. If not, the fix becomes `v1.0.0-rc.2` and is tested again.
 - After `v1.0.0`, a new feature raises the minor version, a fix raises the patch version, and a breaking change raises the major version.
 
 ## 1. Foundation
