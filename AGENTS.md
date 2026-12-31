@@ -32,6 +32,6 @@ Read the relevant document before changing behaviour:
 - Work in small phases. Stop for my review after each one.
 - Follow GitHub Flow. `main` is the only permanent branch, and every change reaches it through a pull request.
 - Name branches after the commit type, such as `feat/hold-seats`, `fix/expired-hold` or `docs/branching`. Each build phase is one branch.
-- Merge with a merge commit. Tag releases on `main` as described in the [build plan](docs/build-plan.md#versions-and-tags), and only after my approval.
+- Merge with a merge commit. A `release:` label on the pull request tags and releases it after the merge, as described in the [build plan](docs/build-plan.md#versions-and-tags). Add that label, or tag by hand, only after my approval.
 - Use conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, ...).
 - Never create Azure resources without my approval and a cost estimate.
