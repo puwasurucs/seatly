@@ -51,4 +51,4 @@ flowchart TB
 | Payments | The only component that talks to the gateway. Ignores duplicate results and gives every charge and refund a unique key. |
 | Background worker | Does work that must survive a restart: sending emails, retrying refunds, and asking the gateway about payments whose result never arrived. |
 
-How a hold expires, and whether the worker plays a part in it, is left to the ADR on seat holds.
+Holds expire by checking the time, so the worker plays no part in it, see [ADR 2](../adr/0002-expire-holds-by-time.md).
