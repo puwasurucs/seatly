@@ -14,8 +14,8 @@ The core rule holds: this review found no way for a seat to be sold twice, if th
 
 | # | Issue | Severity | Suggested action | Decision |
 |---|---|---|---|---|
-| 1 | A slow gateway blocks checkout and its own results | High | Fix now | Fix: ADR 7 |
-| 2 | One script can hold every seat for free | High | Fix now | Fix: ADR 7, F19 |
+| 1 | A slow gateway blocks checkout and its own results | High | Fix now | Fix: ADRs 7 and 9 |
+| 2 | One script can hold every seat for free | High | Fix now | Fix: ADRs 7 and 9, F19 |
 | 3 | The largest sale probably exceeds one database | High | Measure in load tests | Measure in load tests |
 | 4 | Nothing proves who owns a hold | Medium | Fix now | Fix: ADR 7, F18 |
 | 5 | A payment can succeed for a hold that is already used | Medium | Fix now | Fix: ADR 7 |
@@ -168,5 +168,6 @@ Outside `docs/`: `README.md` does not mention cancellation, and `AGENTS.md` stil
 The project owner accepted all suggested actions on 2026-12-31. The issue descriptions above show the design as it was before the fixes.
 
 - Accepted ADRs are not rewritten. Issues 1, 2, 4, 5 and 12 are in [ADR 7](adr/0007-protect-checkout-and-holds.md), which adds to ADRs 1, 4 and 5.
+- A second, independent review found gaps in ADRs 6 and 7. The answers are in [ADR 8](adr/0008-share-event-data-with-seating.md) and [ADR 9](adr/0009-refine-checkout-and-hold-limits.md).
 - Issues 6, 11 and 16 are changes to the requirements and diagrams.
 - Issues 3, 7, 10 and 13 stay open until the stage named in the table.

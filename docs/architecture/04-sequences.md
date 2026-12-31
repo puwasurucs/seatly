@@ -1,6 +1,6 @@
 # Sequence diagrams
 
-**Status:** Matches ADRs 1 to 7
+**Status:** Matches ADRs 1 to 9
 
 "One transaction" means that all of the changes are saved together or none are.
 

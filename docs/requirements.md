@@ -1,8 +1,8 @@
 # Requirements
 
-**Status:** Approved 2026-12-28
+**Status:** Approved 2026-12-28, last updated 2026-12-31
 
-The project owner confirmed everything here. Traffic inputs marked "Estimate" are agreed planning values, not measurements. Any later unconfirmed addition is marked **ASSUMPTION**.
+The project owner confirmed everything here. Traffic inputs marked "Estimate" are agreed planning values, not measurements. Any unconfirmed value is marked **ASSUMPTION**.
 
 ## Purpose
 

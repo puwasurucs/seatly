@@ -1,6 +1,6 @@
 # Level 2: Containers
 
-**Status:** Matches ADRs 1 to 7
+**Status:** Matches ADRs 1 to 9
 
 The separately running parts of Seatly. The reasons for this structure are in the [ADRs](../adr/README.md).
 
@@ -41,6 +41,6 @@ The seat map shows one block of rows at a time. A small script fills in which se
 
 ## Load limits
 
-Each copy of the app limits how many requests it handles at once, and answers "busy" to the rest. Seat maps, hold attempts, checkout and gateway webhooks each have their own share, so buyers who hold seats can still pay and payment results still arrive. There is no cache or waiting room until a load test shows the need, see [ADR 5](../adr/0005-handle-on-sale-spikes.md).
+Each copy of the app limits how many requests it handles at once, and answers "busy" to the rest. Seat maps, hold attempts, checkout, waits for the gateway and gateway webhooks each have their own limit. This stops one kind of request from blocking the others, but they still share the database's processors, so checkout can slow down under heavy load. There is no cache or waiting room until a load test shows the need, see [ADR 5](../adr/0005-handle-on-sale-spikes.md).
 
-Holds are also limited per network address, and Seatly waits only a few seconds for the gateway, see [ADR 7](../adr/0007-protect-checkout-and-holds.md).
+Holds are also limited per network address, and Seatly waits only a few seconds for the gateway, see [ADR 7](../adr/0007-protect-checkout-and-holds.md) and [ADR 9](../adr/0009-refine-checkout-and-hold-limits.md).
