@@ -54,11 +54,18 @@ public class PublishTests(SeatlyApp app)
     }
 
     [Theory]
-    [InlineData("UPDATE events.events SET name = 'Changed' WHERE id = $1")]
-    [InlineData("UPDATE seating.events SET name = 'Changed' WHERE id = $1")]
+    [InlineData("UPDATE events.events SET price = price + 1 WHERE id = $1")]
+    [InlineData("UPDATE events.events SET on_sale_at = on_sale_at - interval '1 hour', name = 'Changed' WHERE id = $1")]
+    [InlineData("UPDATE events.events SET country = 'SriLanka' WHERE id = $1")]
+    [InlineData("UPDATE events.events SET row_count = row_count + 1 WHERE id = $1")]
+    [InlineData("UPDATE events.events SET seats_per_row = seats_per_row + 1 WHERE id = $1")]
+    [InlineData("UPDATE events.events SET published_at = now() - interval '1 day' WHERE id = $1")]
+    [InlineData("UPDATE seating.events SET price = price + 1 WHERE id = $1")]
+    [InlineData("UPDATE seating.events SET on_sale_at = on_sale_at - interval '1 hour', name = 'Changed' WHERE id = $1")]
+    [InlineData("UPDATE seating.events SET country = 'SriLanka' WHERE id = $1")]
     [InlineData("DELETE FROM events.events WHERE id = $1")]
     [InlineData("DELETE FROM seating.events WHERE id = $1")]
-    public async Task APublishedEventCannotChange(string sql)
+    public async Task TheFixedDetailsOfAPublishedEventCannotChange(string sql)
     {
         NewEvent newEvent = CreateEvent();
         await PublishAsync(await CreateOrganizerAsync(), newEvent);
@@ -66,7 +73,7 @@ public class PublishTests(SeatlyApp app)
         PostgresException exception =
             await Assert.ThrowsAsync<PostgresException>(() => app.RunSqlAsync(sql, newEvent.Id));
 
-        Assert.Contains("cannot be changed", exception.MessageText);
+        Assert.Contains("Only the name and start time", exception.MessageText);
     }
 
     public static TheoryData<string, NewEvent> InvalidEvents => new()

@@ -16,6 +16,7 @@ One decision per file. An accepted ADR is never rewritten; a new ADR supersedes 
 | [0010](0010-access-data-with-ef-core.md) | Access data with EF Core and one shared connection | Accepted |
 | [0011](0011-sign-in-with-identity.md) | Sign in with ASP.NET Core Identity and shared keys | Accepted |
 | [0012](0012-show-times-and-prices-by-country.md) | Show times and prices for the visitor's country | Accepted |
+| [0013](0013-edit-published-events.md) | Edit a published event in both copies at once | Accepted |
 
 ## Notes
 
@@ -29,6 +30,7 @@ Later ADRs change some details of earlier ones. Where they differ, the later one
 | ADR 7: waiting for the gateway uses the checkout limit | It has its own limit, which does not count towards the database connections (ADR 9) |
 | ADR 7: IPv6 is counted by /64 | It is counted by /56 (ADR 9) |
 | ADR 7: the network address is stored only while the hold is active or being paid for | It is deleted by a regular cleanup soon after (ADR 9) |
+| ADR 8: a published event never changes, so the copy cannot become outdated | The name and start time can change, in both copies at once (ADR 13) |
 
 Also:
 

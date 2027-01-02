@@ -11,13 +11,13 @@ The order puts the main rule first: a seat is never sold twice. Everything runs 
 | 1 | Foundation | `v0.1.0` | An empty app runs against PostgreSQL, and the module rules are tested |
 | 2 | Hold seats | `v0.2.0` | Many buyers compete for the same seats, and no seat has two owners |
 | 3 | Create events | `v0.3.0` | An organizer can publish an event, and buyers can see it |
-| 3b | Edit events | `v0.4.0` | An organizer can correct their own event, and an admin any event |
-| 4 | Seat map | `v0.5.0` | A buyer can choose and hold seats in the browser |
-| 5 | Pay and confirm | `v0.6.0` | A buyer can pay and see a confirmed booking |
-| 6 | Recover from failures | `v0.7.0` | Stopping the app at any step loses no payment, refund or email |
-| 7 | Cancel a booking | `v0.8.0` | A buyer can cancel through the booking link and is refunded |
-| 8 | Protect against overload | `v0.9.0` | A slow gateway or a greedy script does not stop other buyers |
-| 9 | Local load test | `v0.10.0` | The load test works, and shows where the app slows down first |
+| 3b | Edit events | `v0.3.1` | An organizer can correct their own event, and an admin any event |
+| 4 | Seat map | `v0.4.0` | A buyer can choose and hold seats in the browser |
+| 5 | Pay and confirm | `v0.5.0` | A buyer can pay and see a confirmed booking |
+| 6 | Recover from failures | `v0.6.0` | Stopping the app at any step loses no payment, refund or email |
+| 7 | Cancel a booking | `v0.7.0` | A buyer can cancel through the booking link and is refunded |
+| 8 | Protect against overload | `v0.8.0` | A slow gateway or a greedy script does not stop other buyers |
+| 9 | Local load test | `v0.9.0` | The load test works, and shows where the app slows down first |
 | 10 | Azure load test | `v1.0.0` | Measured results at full peak, and everything deleted afterwards |
 
 ## Versions and tags
@@ -29,6 +29,8 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org/). A version belo
 | A phase is finished | Next minor version | `v0.2.0` to `v0.3.0` |
 | A bug is fixed between phases | Next patch version, or part of the next release | `v0.2.0` to `v0.2.1` |
 | Only documents change | No new version | |
+
+Phase 3b is an exception. It adds a feature but gets a patch version, because it completes phase 3.
 
 - The project owner decides whether a pull request makes a release by adding one label: `release:minor`, `release:patch` or `release:major`. A pull request without a label makes no release.
 - After a labelled pull request is merged and the build passes on `main`, its merge commit gets an annotated Git tag, such as `v0.2.0`, and a GitHub release with generated notes.
@@ -72,7 +74,9 @@ Covers F1, F2, F4 and F20, and the event list in F5.
 - The name can change until the event starts, and the start time until the sale opens. Nothing else can change.
 - The ownership check from ADR 11 decides who may edit.
 
-**Decide first:** the two new screens, and a new ADR. [ADR 8](adr/0008-share-event-data-with-seating.md) and F4 rely on events that never change.
+How both copies of the event change together is in [ADR 13](adr/0013-edit-published-events.md), and the screens are in the [user interface](ui/README.md#organizer-edit-events).
+
+Covers the changes in F4.
 
 ## 4. Seat map
 

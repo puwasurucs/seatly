@@ -34,7 +34,7 @@ It is mainly used in Sri Lanka, and is also offered in Sweden. The pages are in 
 - **F1.** An organizer or admin signs in to an account. The project owner creates the accounts. An organizer manages only their own events, and an admin manages all of them.
 - **F2.** An organizer creates an event with a number of rows, seats per row and one price for all seats. The organizer also picks the country, Sri Lanka or Sweden, which decides the time zone and currency of what they enter. An event has at most 10,000 seats.
 - **F3.** An event has a start time and an on-sale start time. Seats cannot be held before the on-sale start time, or once the event has started. A hold made just before the start can still be paid for.
-- **F4.** An event cannot be edited after it is published. The organizer checks the details before publishing.
+- **F4.** After an event is published, its name can change until the event starts, and its start time until the sale opens. Nothing else can change, so the organizer checks the details before publishing.
 
 ### Booking
 
@@ -65,7 +65,7 @@ It is mainly used in Sri Lanka, and is also offered in Sweden. The pages are in 
 
 - Real payments
 - Buyer accounts
-- Cancelling an event. Editing is also impossible for now, and phase 3b of the [build plan](build-plan.md) adds a limited form of it.
+- Cancelling an event, or changing more of it than F4 allows
 - Standing tickets, several prices per event, and reusable venue layouts
 - Partial refunds and cancelling part of a booking
 - A purchase limit per person. The limit of 4 applies per hold and cannot be enforced per person without accounts.

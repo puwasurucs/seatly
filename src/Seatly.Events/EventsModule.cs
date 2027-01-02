@@ -27,6 +27,9 @@ public static class EventsModule
         services.AddScoped(provider => new PublishedEvents(
             provider.GetRequiredService<EventsDbContext>(),
             provider.GetRequiredService<IAuthorizationService>()));
+        services.AddScoped(provider => new EventEditor(
+            provider.GetRequiredService<EventsDbContext>(),
+            provider.GetRequiredService<PublishedEvents>()));
         services.AddScoped(provider => new UserAccounts(
             provider.GetRequiredService<EventsDbContext>(),
             provider.GetRequiredService<UserManager<UserRecord>>(),

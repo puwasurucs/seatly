@@ -77,19 +77,10 @@ public sealed class EventPublisher
 
     private static IEnumerable<EventProblem> FindProblems(NewEvent newEvent, DateTimeOffset now)
     {
-        if (string.IsNullOrWhiteSpace(newEvent.Name) || newEvent.Name.Length > NewEvent.MaxNameLength)
+        foreach (EventProblem problem in EventRules.FindNameProblems(newEvent.Name)
+            .Concat(EventRules.FindStartProblems(newEvent.StartsAt, now)))
         {
-            yield return new(
-                nameof(NewEvent.Name), $"Enter a name of at most {NewEvent.MaxNameLength} characters.");
-        }
-        else if (newEvent.Name.Any(char.IsControl))
-        {
-            yield return new(nameof(NewEvent.Name), "The name contains a character that cannot be used.");
-        }
-
-        if (newEvent.StartsAt <= now)
-        {
-            yield return new(nameof(NewEvent.StartsAt), "The event must start in the future.");
+            yield return problem;
         }
 
         if (newEvent.OnSaleAt >= newEvent.StartsAt)

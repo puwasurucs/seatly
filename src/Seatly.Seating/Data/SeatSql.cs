@@ -14,6 +14,8 @@ internal static class SeatSql
         VALUES ($1, $2, $3, $4, $5, $6)
         """;
 
+    public const string ChangeEvent = "UPDATE seating.events SET name = $2, starts_at = $3 WHERE id = $1";
+
     /// <summary>One statement for up to 10,000 seats, so that none of them has to be sent from the app.</summary>
     public const string AddSeats =
         """

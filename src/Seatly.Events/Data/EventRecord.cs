@@ -2,7 +2,7 @@ using Seatly.Seating;
 
 namespace Seatly.Events.Data;
 
-/// <summary>A published event, which cannot change. A database trigger refuses updates and deletes.</summary>
+/// <summary>A published event. A database trigger lets only its name and start time change, and refuses deletes (ADR 13).</summary>
 internal sealed class EventRecord
 {
     public Guid Id { get; init; }

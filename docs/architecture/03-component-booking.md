@@ -48,7 +48,7 @@ flowchart TB
 
 | Component | Description |
 |---|---|
-| Events | Signs organizers and admins in, and checks who may manage an event, see [ADR 11](../adr/0011-sign-in-with-identity.md). Creates events and their seats, and enforces that a published event cannot change. Gives Seating a copy of the name, country, sale times and price, see [ADR 8](../adr/0008-share-event-data-with-seating.md) and [ADR 12](../adr/0012-show-times-and-prices-by-country.md). |
+| Events | Signs organizers and admins in, and checks who may manage an event, see [ADR 11](../adr/0011-sign-in-with-identity.md). Creates events and their seats, and lets only the name and start time change after publishing, see [ADR 13](../adr/0013-edit-published-events.md). Gives Seating a copy of the name, country, sale times and price, see [ADR 8](../adr/0008-share-event-data-with-seating.md) and [ADR 12](../adr/0012-show-times-and-prices-by-country.md). |
 | Seating | The only component that changes who owns a seat, so the "never sold twice" rule lives in one place. Also checks that the event is on sale, checks who owns a hold, and limits holds per network address, see [ADR 7](../adr/0007-protect-checkout-and-holds.md). |
 | Bookings | Moves a booking through payment, confirmation and cancellation. Sends or resends a charge only after Seating confirms that the hold is active and not already used. If it is not, the payment is closed. The only component that creates the secret booking link. |
 | Payments | The only component that talks to the gateway. Reports results through an interface that Bookings implements, so it does not depend on Bookings. Ignores duplicate results, refunds every success that does not confirm a booking, and gives every charge and refund a unique key. |

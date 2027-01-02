@@ -1,6 +1,6 @@
 namespace Seatly.Seating.Data;
 
-/// <summary>Seating's copy of a published event, which a trigger protects against changes (ADR 8).</summary>
+/// <summary>Seating's copy of a published event, in which a trigger lets only the name and start time change (ADRs 8 and 13).</summary>
 internal sealed class EventRecord
 {
     public Guid Id { get; init; }

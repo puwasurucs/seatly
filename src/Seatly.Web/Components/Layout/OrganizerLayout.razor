@@ -4,9 +4,13 @@
     <div class="page narrow">
         <a class="brand" href="/">Seatly</a>
         <div class="account">
-            <span>Organizer</span>
-            @if (HttpContext.User.Identity?.IsAuthenticated == true)
+            @if (HttpContext.User.Identity?.IsAuthenticated != true)
             {
+                <span>Organizer</span>
+            }
+            else
+            {
+                <a href="/organizer/events">Your events</a>
                 <form method="post" action="/organizer/sign-out">
                     <button type="submit" class="link-button">Sign out</button>
                 </form>

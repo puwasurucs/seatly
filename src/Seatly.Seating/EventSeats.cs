@@ -46,4 +46,28 @@ public static class EventSeats
 
         await batch.ExecuteNonQueryAsync(cancellationToken);
     }
+
+    /// <summary>Changes Seating's copy of a published event, in the caller's transaction (ADR 13).</summary>
+    public static async Task ChangeEventAsync(
+        NpgsqlTransaction transaction,
+        Guid eventId,
+        string name,
+        DateTimeOffset startsAt,
+        CancellationToken cancellationToken = default)
+    {
+        await using NpgsqlCommand command = new(SeatSql.ChangeEvent, transaction.Connection, transaction)
+        {
+            Parameters =
+            {
+                new() { Value = eventId },
+                new() { Value = name },
+                new() { Value = startsAt },
+            },
+        };
+
+        if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
+        {
+            throw new InvalidOperationException($"Seating has no copy of event {eventId}.");
+        }
+    }
 }

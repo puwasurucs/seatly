@@ -4,7 +4,7 @@ A high-concurrency ticket booking system, built to learn system design.
 
 Users browse events, hold seats for a limited time, pay, and get a confirmed booking. The main rule: **a seat is never sold twice**.
 
-**Status:** Organizers can publish events, and buyers in Sri Lanka and Sweden see them with their own times and prices. Seats can be held only through an HTTP endpoint, because there is no seat map yet
+**Status:** Organizers can publish events and correct their name and start time, and buyers in Sri Lanka and Sweden see them with their own times and prices. Seats can be held only through an HTTP endpoint, because there is no seat map yet
 
 ## Planned v1 features
 
