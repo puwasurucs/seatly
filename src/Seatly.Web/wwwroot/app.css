@@ -222,6 +222,10 @@ button:hover,
     gap: 0.75rem;
 }
 
+.buttons + .event-list {
+    margin-top: 1.25rem;
+}
+
 .field {
     margin-bottom: 1.25rem;
     min-width: 0;
@@ -235,6 +239,10 @@ button:hover,
 
 .hint {
     margin: 0 0 1.25rem;
+}
+
+.section {
+    margin: 2rem 0 0.75rem;
 }
 
 label {
@@ -269,6 +277,10 @@ input[aria-invalid="true"] {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
     border-radius: 0.375rem;
+}
+
+.message.info {
+    background: #e8ecf7;
 }
 
 .message.warning {

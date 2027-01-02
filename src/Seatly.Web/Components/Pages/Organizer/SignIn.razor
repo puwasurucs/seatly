@@ -55,7 +55,7 @@
 
         if (HttpContext.User.Identity?.IsAuthenticated == true)
         {
-            Navigation.NavigateTo("/organizer/events/new");
+            Navigation.NavigateTo("/organizer/events");
         }
     }
 
@@ -63,7 +63,7 @@
     {
         if (await Accounts.SignInAsync(Input!.Email!, Input.Password!))
         {
-            Navigation.NavigateTo("/organizer/events/new");
+            Navigation.NavigateTo("/organizer/events");
         }
         else
         {

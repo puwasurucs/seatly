@@ -45,7 +45,8 @@
         </dl>
 
         <p class="message warning">
-            <strong>You cannot change or cancel an event after publishing it.</strong> Check every detail first.
+            <strong>After publishing, you can change only the name and the start time, and the start time only until the
+            sale opens.</strong> You cannot cancel the event.
         </p>
 
         <div class="buttons">
@@ -133,8 +134,6 @@ else
 }
 
 @code {
-    private const string ClockChange = "The clocks change at this time. Choose another time.";
-
     private EditContext _editContext = default!;
     private ValidationMessageStore _problems = default!;
     private NewEvent? _checked;
@@ -228,7 +227,7 @@ else
         DateTimeOffset? time = country.ToUtc(localTime);
         if (time is null)
         {
-            Show([new EventProblem(field, ClockChange)]);
+            Show([new EventProblem(field, CountryView.ClockChange)]);
         }
 
         return time;

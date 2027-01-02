@@ -1,0 +1,224 @@
+@page "/organizer/events/{Id:guid}/edit"
+@attribute [Authorize(Policy = EventsModule.CanManageEvents)]
+@layout OrganizerLayout
+@inject EventEditor Editor
+@inject NavigationManager Navigation
+@inject PublishedEvents PublishedEvents
+
+@if (_event is not null)
+{
+    <PageTitle>@(_notSaved is not null || _editContext.GetValidationMessages().Any() ? "Error: " : null)Edit event - Seatly</PageTitle>
+
+    <h1>Edit event</h1>
+
+    <div class="card">
+        @if (_notSaved is not null)
+        {
+            <p class="message warning" role="alert"><strong>Your changes are not saved.</strong> @_notSaved</p>
+        }
+
+        @if (_event.Status == SaleStatus.Ended)
+        {
+            <p>@_event.Name has started, so it can no longer be edited.</p>
+            <a class="button secondary" href="/organizer/events">Your events</a>
+        }
+        else
+        {
+            @* Without OnInvalidSubmit, only the form is redrawn after a mistake, and not the title. *@
+            <EditForm EditContext="_editContext" FormName="edit" OnValidSubmit="SaveAsync" OnInvalidSubmit="StateHasChanged">
+                <DataAnnotationsValidator />
+                <input type="hidden" name="Input.LoadedName" value="@Input!.LoadedName" />
+                <input type="hidden" name="Input.LoadedStartsAt" value="@Input.LoadedStartsAt?.ToString("O")" />
+
+                <div class="field">
+                    <label for="name">Event name</label>
+                    <InputText id="name" maxlength="@NewEvent.MaxNameLength" required autocomplete="off"
+                               aria-describedby="hint name-error" @bind-Value="Input!.Name" />
+                    <ValidationMessage id="name-error" For="() => Input!.Name" />
+                </div>
+
+                @if (_event.Status == SaleStatus.NotOpenYet)
+                {
+                    <div class="field">
+                        <label for="starts-at">Event starts</label>
+                        <InputDate id="starts-at" Type="InputDateType.DateTimeLocal" required
+                                   aria-describedby="hint starts-at-error" @bind-Value="Input!.StartsAt" />
+                        <ValidationMessage id="starts-at-error" For="() => Input!.StartsAt" />
+                    </div>
+                    <p id="hint" class="hint">
+                        In @Country.TimeName. You can change the start until the sale opens, and the name until the event starts.
+                    </p>
+                }
+                else
+                {
+                    <p id="hint" class="hint">
+                        You can change the name until the event starts. The start time is fixed, because the sale has opened.
+                    </p>
+                }
+
+                <div class="buttons">
+                    <button type="submit">Save changes</button>
+                    <a class="button secondary" href="/organizer/events">Cancel</a>
+                </div>
+            </EditForm>
+        }
+    </div>
+
+    <h2 class="section">Details that cannot change</h2>
+
+    <div class="card">
+        <dl class="details">
+            <div><dt>Country</dt><dd>@Country.Name</dd></div>
+            @if (_event.Status != SaleStatus.NotOpenYet)
+            {
+                <div><dt>Starts</dt><dd>@Country.FormatTime(_event.StartsAt)</dd></div>
+            }
+            <div>
+                <dt>@(_event.Status == SaleStatus.NotOpenYet ? "Sale opens" : "Sale opened")</dt>
+                <dd>@Country.FormatTime(_event.OnSaleAt)</dd>
+            </div>
+            <div>
+                <dt>Seats</dt>
+                <dd>@_event.Rows.ToString("N0") rows of @_event.SeatsPerRow.ToString("N0"), @((_event.Rows * _event.SeatsPerRow).ToString("N0")) in total</dd>
+            </div>
+            <div><dt>Price per seat</dt><dd>@Country.FormatPrice(_event.Price, _event.Country)</dd></div>
+        </dl>
+    </div>
+}
+else if (_denied)
+{
+    <AccessDenied />
+}
+
+@code {
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _problems = default!;
+    private PublishedEvent? _event;
+    private bool _denied;
+    private string? _notSaved;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private EditEventInput? Input { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private CountryView Country => CountryView.For(_event!.Country);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        if (_event is null)
+        {
+            return;
+        }
+
+        if (Input is null)
+        {
+            Input = new();
+            Input.CopyFrom(_event);
+        }
+
+        _editContext = new(Input);
+        _problems = new(_editContext);
+    }
+
+    private async Task LoadAsync()
+    {
+        _event = null;
+        switch (await PublishedEvents.FindOwnedAsync(HttpContext.User, Id, HttpContext.RequestAborted))
+        {
+            case OwnedEventResult.Found found:
+                _event = found.Event;
+                break;
+            case OwnedEventResult.NotAllowed:
+                _denied = true;
+                HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+                break;
+            default:
+                Navigation.NotFound();
+                break;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (ReadStart() is not { } startsAt)
+        {
+            return;
+        }
+
+        EventEdit edit = new(
+            Id,
+            Input!.Name!.Trim(),
+            startsAt,
+            Input.LoadedName ?? "",
+            Input.LoadedStartsAt.GetValueOrDefault());
+
+        switch (await Editor.SaveAsync(HttpContext.User, edit, HttpContext.RequestAborted))
+        {
+            case EventEditResult.Saved:
+                Navigation.NavigateTo($"/organizer/events?saved={Id}");
+                break;
+            case EventEditResult.Invalid invalid:
+                foreach (EventProblem problem in invalid.Problems)
+                {
+                    Show(problem);
+                }
+
+                break;
+            case EventEditResult.ChangedByOthers:
+                await ShowCurrentAsync("Someone else changed this event after you opened it. The form now shows the current details.");
+                break;
+            case EventEditResult.SaleHasOpened:
+                await ShowCurrentAsync("The sale has opened, so the start time can no longer change. You can still change the name.");
+                break;
+            default:
+                // The event has started, or the user may no longer edit it. Loading it again shows which.
+                await ShowCurrentAsync("The event can no longer be edited.");
+                break;
+        }
+    }
+
+    /// <returns>Null when the organizer must correct the time.</returns>
+    private DateTimeOffset? ReadStart()
+    {
+        if (Input!.StartsAt is not { } localTime)
+        {
+            if (_event!.Status != SaleStatus.NotOpenYet)
+            {
+                return _event.StartsAt;
+            }
+
+            Show(new EventProblem(nameof(EditEventInput.StartsAt), "Enter when the event starts."));
+            return null;
+        }
+
+        DateTimeOffset? startsAt = Country.ToUtc(localTime);
+        if (startsAt is null)
+        {
+            Show(new EventProblem(nameof(EditEventInput.StartsAt), CountryView.ClockChange));
+        }
+
+        return startsAt;
+    }
+
+    private async Task ShowCurrentAsync(string reason)
+    {
+        _notSaved = reason;
+        await LoadAsync();
+        if (_event is not null)
+        {
+            Input!.CopyFrom(_event);
+        }
+    }
+
+    private void Show(EventProblem problem)
+    {
+        _problems.Add(_editContext.Field(problem.Field), problem.Message);
+        _editContext.NotifyValidationStateChanged();
+    }
+}

@@ -15,6 +15,7 @@ internal sealed partial class OrganizerBrowser(WebApplicationFactory<Program> ap
     public const string Password = "correct horse battery";
 
     private const string SignInPath = "/organizer/sign-in";
+    private const string EventsPath = "/organizer/events";
     private const string NewEventPath = "/organizer/events/new";
 
     private readonly CookieContainer _cookies = cookies ?? new();
@@ -86,7 +87,7 @@ internal sealed partial class OrganizerBrowser(WebApplicationFactory<Program> ap
 
     public async Task SignInAsync(string email, string password = Password)
     {
-        (await TrySignInAsync(email, password)).AssertRedirectsTo(NewEventPath);
+        (await TrySignInAsync(email, password)).AssertRedirectsTo(EventsPath);
     }
 
     /// <returns>The page that follows: the check page, or the form with its errors.</returns>
@@ -108,6 +109,23 @@ internal sealed partial class OrganizerBrowser(WebApplicationFactory<Program> ap
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         return Guid.Parse(PublishedPath().Match(response.Headers.Location!.ToString()).Groups[1].Value);
+    }
+
+    public Task<HttpResponseMessage> OpenEditAsync(Guid id)
+    {
+        return GetAsync($"{EventsPath}/{id}/edit");
+    }
+
+    /// <param name="startsAt">Left out when the sale has opened, as the page does.</param>
+    public Task<HttpResponseMessage> SubmitEditAsync(string editPage, Guid id, string name, string? startsAt = null)
+    {
+        Dictionary<string, string> fields = new() { ["Input.Name"] = name };
+        if (startsAt is not null)
+        {
+            fields["Input.StartsAt"] = startsAt;
+        }
+
+        return SubmitAsync(editPage, $"{EventsPath}/{id}/edit", "edit", fields);
     }
 
     private async Task<HttpResponseMessage> SubmitAsync(

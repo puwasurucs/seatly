@@ -7,6 +7,9 @@ namespace Seatly.Web;
 /// <summary>Shows times and prices as people in one country read them. Everywhere else, times are in UTC.</summary>
 internal sealed class CountryView
 {
+    /// <summary>The message for a time that <see cref="ToUtc"/> refuses.</summary>
+    public const string ClockChange = "The clocks change at this time. Choose another time.";
+
     public static readonly CountryView SriLanka = new()
     {
         Country = Country.SriLanka,

@@ -4,7 +4,7 @@ A high-concurrency ticket booking system, built to learn system design. Users br
 
 - **Main rule:** a seat is never sold twice.
 - **Stack:** ASP.NET Core, Blazor static server rendering, PostgreSQL 18, Azure (short test runs only).
-- **Status:** phase 3 (create events) built. Organizers can publish events and seats can be held through an HTTP endpoint, but there is no seat map and nothing can take a payment yet.
+- **Status:** phase 3b (edit events) built. Organizers can publish and edit events, and seats can be held through an HTTP endpoint, but there is no seat map and nothing can take a payment yet.
 
 ## Design
 
@@ -25,6 +25,7 @@ Read the relevant document before changing behaviour:
 - `SeatSql.IsFree` is the only definition of a free seat. Use it in every query about free seats.
 - Follow [ADR 10](docs/adr/0010-access-data-with-ef-core.md) for transactions and seat updates.
 - Organizer pages need `[Authorize(Policy = EventsModule.CanManageEvents)]`. Load an event for its organizer through `PublishedEvents.FindOwnedAsync`, which checks who may manage it ([ADR 11](docs/adr/0011-sign-in-with-identity.md)).
+- Change a published event only through `EventEditor`. Only the name and start time may change, and a trigger refuses the rest ([ADR 13](docs/adr/0013-edit-published-events.md)).
 - A POST endpoint that reads no form must check `IAntiforgeryValidationFeature` itself, as `SignOutEndpoint` does.
 - Show times and prices only through `CountryView`, and read typed times with the event's country ([ADR 12](docs/adr/0012-show-times-and-prices-by-country.md)).
 - Pages use static server rendering only. Do not add an interactive render mode.

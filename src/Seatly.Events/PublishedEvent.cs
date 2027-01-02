@@ -9,4 +9,6 @@ public sealed record PublishedEvent(
     decimal Price,
     DateTimeOffset OnSaleAt,
     DateTimeOffset StartsAt,
+    int Rows,
+    int SeatsPerRow,
     SaleStatus Status);
